@@ -74,7 +74,10 @@ function readEnv(root) {
 async function fetchServices(env) {
   const url = env.VITE_SUPABASE_URL;
   const key = env.VITE_SUPABASE_ANON_KEY;
-  if (!url || !key || url.includes('your-project')) return [];
+  if (!url || !key || url.includes('your-project')) {
+    console.warn('[seo] services: no Supabase env — skipping treatment pages');
+    return [];
+  }
   try {
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 8000);
@@ -83,10 +86,14 @@ async function fetchServices(env) {
       signal: ctrl.signal,
     });
     clearTimeout(timer);
-    if (!res.ok) return [];
+    if (!res.ok) {
+      console.warn('[seo] services: HTTP', res.status, (await res.text()).slice(0, 200));
+      return [];
+    }
     const rows = await res.json();
     return Array.isArray(rows) ? rows.filter((r) => r && typeof r.slug === 'string' && /^[a-z0-9-]+$/i.test(r.slug)) : [];
-  } catch {
+  } catch (e) {
+    console.warn('[seo] services fetch failed:', e?.message);
     return [];
   }
 }
@@ -218,6 +225,7 @@ export default function seoPlugin() {
 
       // Treatment pages
       const services = await fetchServices(env);
+      console.log('[seo] supabase env:', env.VITE_SUPABASE_URL ? 'url set' : 'url MISSING', env.VITE_SUPABASE_ANON_KEY ? 'key set' : 'key MISSING', '· treatments fetched:', services.length);
       for (const sv of services) {
         const html = pageFor(`/services/${sv.slug}`, { key: 'servicesPage.meta', index: true }, {
           title: sv.title_en ? `${sv.title_en} — ${SITE_NAME}` : undefined,
