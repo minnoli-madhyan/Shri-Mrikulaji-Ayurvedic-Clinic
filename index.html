@@ -3,49 +3,53 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Shree Mrikula Ji — Ayurvedic Clinic</title>
-    <meta name="description" content="Shree Mrikula Ji Ayurvedic Clinic — authentic Ayurvedic consultation, Panchakarma and herbal medicines since 1975. Book an appointment online." />
-    <meta name="theme-color" content="#065f46" />
+    <!-- seo:start -->
+    <title>Shree Mrikula Ji Ayurvedic Clinic, Sikandra Rao (Hathras)</title>
+    <meta name="description" content="Ayurvedic clinic in Sikandra Rao, Hathras, run by three generations of one family since 1975. Consult at the clinic or online." />
     <link rel="canonical" href="https://shrimac.com/" />
-    <link rel="icon" type="image/webp" href="/images/SMAC_logo.webp" />
-
-    <!-- Open Graph / Twitter -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Shree Mrikula Ji Ayurvedic Clinic" />
-    <meta property="og:title" content="Shree Mrikula Ji — Ayurvedic Clinic" />
-    <meta property="og:description" content="Authentic Ayurvedic care since 1975. Book an appointment online or visit our clinic." />
+    <meta property="og:title" content="Shree Mrikula Ji Ayurvedic Clinic, Sikandra Rao (Hathras)" />
+    <meta property="og:description" content="Ayurvedic clinic in Sikandra Rao, Hathras, run by three generations of one family since 1975. Consult at the clinic or online." />
     <meta property="og:url" content="https://shrimac.com/" />
-    <meta property="og:image" content="https://shrimac.com/images/hero.webp" />
+    <meta property="og:image" content="https://shrimac.com/images/og-cover.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
+    <!-- seo:end -->
+    <meta name="theme-color" content="#1E5B3A" />
+    <meta name="author" content="Shree Mrikula Ji Ayurvedic Clinic" />
+    <meta name="geo.region" content="IN-UP" />
+    <meta name="geo.placename" content="Sikandra Rao, Hathras" />
+    <meta name="geo.position" content="27.6845285;78.3797649" />
+    <meta name="ICBM" content="27.6845285, 78.3797649" />
+    <meta name="format-detection" content="telephone=yes" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/icons/icon-32.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/icons/icon-180.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
 
-    <!-- Structured data for search engines -->
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "MedicalClinic",
-        "name": "Shree Mrikula Ji Ayurvedic Clinic",
-        "url": "https://shrimac.com/",
-        "image": "https://shrimac.com/images/hero.webp",
-        "foundingDate": "1975",
-        "medicalSpecialty": "Ayurveda"
-      }
-    </script>
+    <!-- Structured data (MedicalClinic + WebSite), injected from src/seo/site.js at build -->
+    <!-- seo:jsonld -->
 
     <!-- Preconnect for performance -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Rozha+One&family=Mukta:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
     <!-- GSAP (used via window.gsap in src/hooks/useGSAP.js); defer keeps it from blocking first paint -->
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-    <link rel="preload" as="image" href="/images/hero.webp" type="image/webp" />
+    <link rel="preload" as="image" href="/images/about-bg.webp" type="image/webp" media="(min-width: 1024px)" />
   </head>
   <body>
     <div id="root"></div>
-    <noscript>This site needs JavaScript. Call the clinic to book an appointment.</noscript>
+    <noscript>
+      <h1>Shree Mrikula Ji Ayurvedic Clinic</h1>
+      <p>Ayurvedic clinic on GT Road, Sikandra Rao, Hathras, Uttar Pradesh 204215, run by one family since 1975. Open daily 8 AM – 2 PM and 4 – 6 PM; online consultations 6 – 8 PM.</p>
+      <p>Call or WhatsApp <a href="tel:+919759991759">+91 97599 91759</a> to book an appointment. This website needs JavaScript for booking and the Prakriti Check.</p>
+    </noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

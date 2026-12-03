@@ -1,136 +1,123 @@
 {
   "meta": {
-    "title": "Shree Mrikula Ji — Ayurvedic Clinic",
-    "description": "Three generations of trusted Ayurvedic healers delivering authentic care since 1975."
+    "title": "Shree Mrikula Ji Ayurvedic Clinic, Sikandra Rao (Hathras)",
+    "description": "Ayurvedic clinic in Sikandra Rao, Hathras, run by three generations of one family since 1975. Consult at the clinic or online."
   },
   "nav": {
     "home": "Home",
     "about": "About",
-    "services": "Services",
+    "services": "Treatments",
     "doctors": "Doctors",
     "products": "Products",
-    "history": "History",
+    "history": "My Bookings",
     "contact": "Contact",
     "cart": "Cart",
     "cartLabel": "Cart",
     "toggleMenu": "Toggle menu",
-    "registerLogin": "Register / Login",
+    "registerLogin": "Log in",
     "account": "Account",
     "dashboard": "Dashboard",
     "signOut": "Sign Out",
     "adminPortal": "Admin Portal",
     "doctorPortal": "Doctor Portal",
-    "blog": "Blog"
+    "blog": "Articles"
   },
   "brand": {
+    "place": "Sikandra Rao",
     "name": "Shree Mrikula Ji",
     "subtitle": "Ayurvedic Clinic",
     "logoAlt": "Shree Mrikula ji Ayurvedic Clinic",
-    "tagline": "Healing through the 5,000-year-old wisdom of Ayurveda. Balancing Doshas & restoring natural vitality since 1975."
+    "tagline": "Classical Ayurvedic treatment based on the balance of Vata, Pitta and Kapha. Serving Sikandra Rao since 1975."
   },
   "hero": {
-    "badge": "🌿 Authentic Ayurveda Since 1975",
-    "headline": "Heal your body, Balance your mind,",
-    "headlineCont": "& Rejuvenate your soul",
-    "subheading": "Three generations of trusted healers — delivering authentic Ayurvedic care.",
+    "badge": "Since 1975 · Three generations",
+    "headline": "Trusted Ayurvedic care,",
+    "headlineCont": "close to home",
+    "subheading": "Treatment for fevers, joint pain, digestion, skin and women's health problems — at the clinic in Sikandra Rao or online.",
     "bookAppointment": "Book Appointment",
     "exploreProducts": "Explore Products",
+    "callNow": "Call the Clinic",
     "stats": {
-      "yearsLabel": "Years of Healing",
+      "yearsLabel": "Years of Practice",
       "patientsLabel": "Patients Treated"
     }
   },
   "about": {
     "heading": "What is Ayurveda?",
-    "principle": "Based on the basic principle of \"Prevention is better than Cure\"",
+    "principle": "Built on a simple principle: prevention is better than cure.",
     "imageAlt": "Ayurveda",
     "subheading": "The Science of Life",
-    "para1": "Ayurveda treats the whole person — body, mind, and spirit. It emphasizes prevention and maintenance of health through balance in lifestyle, diet, and herbs.",
-    "para2": "By understanding your unique constitution, Ayurveda provides personalized recommendations for optimal health and vitality."
+    "para1": "Ayurveda looks at the whole person, not only the disease. It puts prevention first and keeps you healthy through the right diet, daily routine and herbal medicines.",
+    "para2": "Every person has their own constitution (prakriti), a mix of Vata, Pitta and Kapha. Your advice and treatment are planned around yours."
   },
   "principles": {
-    "heading": "Principals of Ayurvedic Treatment",
+    "heading": "Principles of Ayurvedic Treatment",
     "shloka": "प्रयोजनं चास्य आयुर्वेदस्य स्वास्थ्यस्य स्वास्थ्य रक्षणं,\nआतुरस्य विकार प्रशमनं च",
-    "shlokaTranslation": "— The twofold purpose of Ayurveda: to protect the health of the healthy, and to relieve the afflicted of disease.",
+    "shlokaTranslation": "— Ayurveda has two aims: to protect the health of the healthy, and to relieve the sick of their disease.",
     "cards": [
       {
-        "titleEn": "Prevent the Diseases or Deformities in Human body (Psychological)",
+        "titleEn": "Keep the Healthy Healthy",
         "titleHi": "स्वस्थ मनुष्य के स्वास्थ्य की रक्षा करना",
-        "description": "Ayurveda places its highest priority on preserving the health of a healthy individual — physically, mentally, and spiritually — before disease can take root."
+        "description": "Ayurveda's first priority is to keep a healthy person well, in body and mind, so that illness does not start in the first place."
       },
       {
-        "titleEn": "Cure the Patient if Gets Ill",
+        "titleEn": "Treat Those Who Fall Ill",
         "titleHi": "रोगी को स्वस्थ करने हेतु प्रयत्न करना",
-        "description": "When illness does arise, Ayurveda employs holistic therapies, herbal remedies, and personalised treatments to restore the patient to a state of complete well-being."
+        "description": "When someone falls ill, treatment combines herbal medicines, therapies such as Panchakarma, and diet advice planned for that patient, to help them recover."
       }
     ]
   },
   "features": {
-    "heading": "Why Choose Us",
+    "heading": "Why Patients Choose Us",
     "items": [
       {
-        "title": "Holistic Healing",
-        "desc": "Restoring balance of mind, body, and soul through authentic Ayurvedic practices."
+        "title": "Whole-Person Care",
+        "desc": "We look at your diet, daily routine and digestion, not only the symptom you came in with."
       },
       {
-        "title": "Diet & Lifestyle Guidance",
-        "desc": "We believe food is medicine. Patients follow tailored diets to accelerate recovery."
+        "title": "Diet & Lifestyle Advice",
+        "desc": "Food plays a big part in recovery. You get diet and routine advice suited to your body type and condition."
       },
       {
-        "title": "Natural Remedies",
-        "desc": "Every treatment is designed to cure from the root, avoiding side effects."
+        "title": "Herbal Medicines",
+        "desc": "Treatment aims at the cause of the problem, not only the symptoms, using classical Ayurvedic medicines."
       },
       {
-        "title": "Accessible Care",
-        "desc": "because health is a right, not a privilege."
+        "title": "Care Within Reach",
+        "desc": "Open every day of the week, at the clinic or online, because good care should be within everyone's reach."
       }
     ]
   },
   "services": {
-    "heading": "Our Services",
-    "subheading": "Specialized Ayurvedic treatments rooted in authentic healing.",
+    "heading": "What we treat",
+    "subheading": "Ayurvedic treatment for common and long-standing health problems.",
     "knowMore": "Know More",
     "items": [
-      "Fever & Infection Care",
-      "Liver & Digestive Health",
-      "Kidney & Urinary Care",
-      "Pain Management & Paralysis",
-      "Heart & Blood Wellness",
-      "Skin & Dermatology",
+      "Fever & Infections",
+      "Liver & Digestion",
+      "Kidney & Urinary Problems",
+      "Pain & Paralysis",
+      "Heart & Blood Health",
+      "Skin Problems",
       "Women's Health",
-      "Men's Wellness & Vitality",
+      "Men's Health",
       "Child Care (Bal Rog)",
-      "Lifestyle & Cosmetic Solutions"
-    ]
-  },
-  "testimonials": {
-    "heading": "What Clients Say",
-    "subheading": "We place huge value on strong relationships and the benefit they bring.",
-    "role": "Patient",
-    "items": [
-      {
-        "text": "This clinic is excellent! The staff is friendly and professional. The doctor listened carefully to my problem and provided satisfactory treatment. I felt very comfortable here. I highly recommend it!",
-        "name": "Vikas Yadav"
-      },
-      {
-        "text": "Best ayurveda treatment received by me, many times. Thanks Dr. Lalitendra.",
-        "name": "Dushyant Singh Chauhan"
-      },
-      {
-        "text": "Awesome doctor. Very detailed. They care much about their patients and provide very effective treatment.",
-        "name": "Rahul Rajput"
-      }
-    ]
+      "Lifestyle & Cosmetic Care"
+    ],
+    "helpTitle": "Not sure which one fits you?"
   },
   "cta": {
-    "heading": "Authentic Care Since 1975",
-    "subheading": "Serving humanity with pure Ayurveda.",
+    "heading": "Ayurvedic Care in Sikandra Rao Since 1975",
+    "subheading": "Visit the clinic or book an online consultation.",
     "bookButton": "Book Appointment",
-    "tagline": "Shree Mrikula Ji Clinic — healing with trust & care."
+    "tagline": "Shree Mrikula Ji Ayurvedic Clinic — one family, three generations of Vaidyas."
   },
   "footer": {
+    "account": {
+      "heading": "Your Account"
+    },
     "brand": {
-      "tagline": "Healing through the 5,000-year-old wisdom of Ayurveda. Balancing Doshas & restoring natural vitality since 1975."
+      "tagline": "Classical Ayurvedic treatment based on the balance of Vata, Pitta and Kapha. Serving Sikandra Rao since 1975."
     },
     "badges": {
       "ayush": "AYUSH Affiliated",
@@ -139,10 +126,10 @@
     },
     "clinic": {
       "heading": "Our Clinic",
-      "address": "GT Road, Sikandrarao, Hathras,\nUttar Pradesh — 204215",
+      "address": "GT Road, Sikandra Rao, Hathras,\nUttar Pradesh — 204215",
       "phone": "+91 9759991759",
       "email": "shrimac.70@gmail.com",
-      "hours": "Mon – Sun: 8:00 AM – 2:00 PM & 4:00 PM – 6:00 PM (Physical)\nOnline: 6:00 PM – 8:00 PM"
+      "hours": "Mon – Sun: 8:00 AM – 2:00 PM & 4:00 PM – 6:00 PM (In clinic)\nOnline: 6:00 PM – 8:00 PM"
     },
     "quickLinks": {
       "heading": "Quick Links",
@@ -166,7 +153,7 @@
         "Child Health",
         "Panchakarma Therapy"
       ],
-      "quote": "\"Ayurveda teaches us that the mind and body are inextricably linked — nothing has more power to heal than the mind.\""
+      "quote": "\"In Ayurveda, mind and body are treated together — a calm mind helps the body recover.\""
     },
     "copyright": "© {{year}} Shree Mrikula Ji Ayurvedic Clinic. All Rights Reserved.",
     "adminPortal": "Admin Portal",
@@ -177,7 +164,7 @@
     "modalTitle": "Welcome Back",
     "modalSubtitle": "Sign in to your account",
     "modalTitleSignup": "Create Account",
-    "modalSubtitleSignup": "Join us for authentic Ayurvedic care",
+    "modalSubtitleSignup": "Book and track your appointments in one place",
     "close": "Close",
     "fullName": "Full Name",
     "phoneNumber": "Phone Number",
@@ -188,17 +175,17 @@
     "phonePlaceholder": "10-digit",
     "emailPlaceholder": "name@example.com",
     "passwordPlaceholder": "••••••••",
-    "whatsappHint": "📲 Enter your WhatsApp number to receive all booking updates.",
+    "whatsappHint": "Enter your WhatsApp number to get booking updates.",
     "forgotPassword": "Forgot password?",
-    "loginButton": "Login to Account",
+    "loginButton": "Log In to Account",
     "signupButton": "Create Account",
     "loading": "Please wait...",
     "noAccount": "Don't have an account?",
     "haveAccount": "Already have an account?",
     "signUp": "Sign Up",
-    "login": "Login",
+    "login": "Log In",
     "accountCreated": "Account Created!",
-    "accountReadyMsg": "Your account is ready. Now log in to access your dashboard.",
+    "accountReadyMsg": "Your account is ready. Log in to see your dashboard.",
     "goToLogin": "Go to Login",
     "passwordStrength": {
       "weak": "Weak",
@@ -209,7 +196,7 @@
       "nameRequired": "Name is required",
       "nameMinLength": "At least 3 characters",
       "phoneRequired": "Phone is required",
-      "phoneInvalid": "Enter valid 10-digit mobile number",
+      "phoneInvalid": "Enter a valid 10-digit mobile number",
       "emailRequired": "Email is required",
       "emailInvalid": "Enter a valid email",
       "passwordRequired": "Password is required",
@@ -259,48 +246,48 @@
   "aboutPage": {
     "meta": {
       "title": "About Us — Shree Mrikula Ji Ayurvedic Clinic",
-      "description": "Learn about our three-generation legacy of authentic Ayurvedic healing since 1975."
+      "description": "How Shree Mrikula Ji Ayurvedic Clinic began in 1975, and the three generations of one family who run it today."
     },
     "hero": {
-      "badge": "🌿 Since 1975",
-      "title": "Our Legacy of Healing",
-      "subtitle": "A three-generation tradition of authentic Ayurveda, dedicated to serving humanity with trust and care for over five decades."
+      "badge": "Since 1975",
+      "title": "Three Generations of Vaidyas",
+      "subtitle": "For over 50 years, Shree Mrikula Ji Clinic has treated patients in Sikandra Rao. The same family runs it today, with the same values."
     },
     "story": {
       "label": "Our Story",
-      "heading": "Born from a Passion for Service",
+      "heading": "How the Clinic Began",
       "para1": "Our story begins with my grandfather, born on <strong>4th August 1947</strong>, who established <em>Shree Mrikula Ji Clinic</em> in 1975.",
-      "para2": "With deep faith in Ayurveda, he dedicated his life to treating people naturally — without any side effects, and with one vision: to serve humanity.",
+      "para2": "He had deep faith in Ayurveda and spent his life treating people with natural medicines. His aim was simple: to serve people.",
       "founderQuote": "Ayurveda is not just treatment — it is a way of life."
     },
     "mission": {
       "heading": "Our Mission",
-      "subtext": "Simple yet powerful: to create a healthier environment and heal people the natural way.",
+      "subtext": "To help people stay healthy, and to help them get better with natural Ayurvedic treatment.",
       "items": [
-        "Holistic Healing",
-        "Diet & Lifestyle Guidance",
-        "Natural Remedies",
-        "Accessible Care"
+        "Whole-Person Care",
+        "Diet & Lifestyle Advice",
+        "Herbal Medicines",
+        "Care Within Reach"
       ]
     },
     "team": {
-      "heading": "Meet Our Team",
-      "subtext": "Three generations of Ayurvedic expertise — from classical Vaidh wisdom and modern D.Pharma practice to a fresh BAMS graduate and seamless clinic management.",
+      "heading": "Our Founder",
+      "subtext": "The Vaidya who started Shree Mrikula Ji Clinic in 1975 and whose way of healing the clinic still follows.",
       "specialtiesLabel": "Specialties",
       "expLabel": "Exp.",
       "members": [
         {
           "name": "Vaidh Rajendra Singh",
-          "role": "Founder & Ayurvedic Specialist",
+          "role": "Founder & Ayurvedacharya",
           "tag": "Founder",
           "exp": "50+ yrs",
           "specialties": [
             "Typhoid & All Fevers",
             "Migraine",
             "Joint Pain",
-            "Root-Cause Healing"
+            "Root-Cause Treatment"
           ],
-          "bio": "Our journey began with Vaidh Rajendra Singh, who completed his Ayurvedacharya and established Shree Mrikula Ji Clinic in 1975. With decades of experience, he specialises in treating typhoid, all types of fever, migraine, and joint pain. Known for his compassionate approach, he treats patients naturally, focusing on root-cause healing without side effects. His philosophy is simple: Ayurveda is a way of life, and health should be accessible to everyone.",
+          "bio": "Vaidh Rajendra Singh completed his Ayurvedacharya and founded Shree Mrikula Ji Clinic in 1975. In more than 50 years of practice he has treated typhoid and other fevers, migraine and joint pain. Patients know him for his patience and kindness. He treats with natural medicines and looks for the cause of an illness, not just its symptoms. He believes Ayurveda is a way of life, and that good health should be within everyone's reach.",
           "quote": "Ayurveda is a way of life, and health should be accessible to everyone."
         },
         {
@@ -314,8 +301,8 @@
             "Piles & Paralysis",
             "Hormonal Disorders & Leucorrhea"
           ],
-          "bio": "With a D.Pharma qualification, Vaidh Lalitendra Singh brings a powerful blend of traditional Ayurveda and modern medicine. He has extensive experience managing typhoid, diabetes, heart problems, blood pressure, piles, paralysis, joint pain, hormonal disturbances, and leucorrhea. His approach combines deep understanding of the body with natural treatments, ensuring every patient achieves holistic wellness.",
-          "quote": "True healing combines the wisdom of tradition with the understanding of modern science."
+          "bio": "Vaidh Lalitendra Singh holds a D.Pharma and has practised Ayurveda for more than 25 years. He treats typhoid, diabetes, heart problems, blood pressure, piles, paralysis, joint pain, hormonal problems and leucorrhea. His pharmacy training gives him a sound knowledge of medicines, which he brings to his Ayurvedic practice.",
+          "quote": "Good treatment draws on the wisdom of tradition and on what modern science has taught us."
         },
         {
           "name": "Mridul Sengar",
@@ -328,8 +315,8 @@
             "Complex Health Issues",
             "Lifestyle-Based Recovery"
           ],
-          "bio": "Mridul Sengar completed his BAMS in 2025 and focuses on in-depth diagnosis and personalised treatment plans for all types of health problems. His precision in understanding complex health issues allows the clinic to treat patients effectively and safely, always prioritising natural healing and lifestyle-based recovery.",
-          "quote": "Precision in diagnosis is the first step to effective and lasting recovery."
+          "bio": "Mridul Sengar completed his BAMS in 2025. He focuses on careful diagnosis and on treatment plans made for each patient, including long-standing and complex problems, with diet and lifestyle as part of the treatment.",
+          "quote": "A correct diagnosis is the first step to recovery."
         },
         {
           "name": "Tanuj Sengar",
@@ -342,8 +329,8 @@
             "Appointment Management",
             "Patient Care & Support"
           ],
-          "bio": "Tanuj Sengar is the backbone of day-to-day operations at Shree Mrikula Ji Clinic. He ensures every patient receives a seamless and caring experience from the moment they arrive. His dedication to smooth clinic management allows the doctors to focus entirely on healing, while patients feel supported, informed, and at ease throughout their treatment journey.",
-          "quote": "A well-run clinic is where healing truly begins — comfort and care start before the consultation."
+          "bio": "Tanuj Sengar runs the clinic day to day: appointments, patient queries and coordination with the doctors. He makes sure patients know what to expect, from booking to their visit, so the doctors can give their full attention to treatment.",
+          "quote": "Good care starts before the consultation, from the moment a patient walks in."
         }
       ]
     },
@@ -354,54 +341,63 @@
         {
           "year": "1975",
           "title": "Founded",
-          "desc": "Established by Vaidh Rajendra Singh with a commitment to serving the best treatment."
+          "desc": "Vaidh Rajendra Singh opens Shree Mrikula Ji Clinic in Sikandra Rao."
         },
         {
           "year": "Decades",
-          "title": "Nationwide Trust",
-          "desc": "Building a reputation for safe and compassionate care across India."
+          "title": "Trusted Across India",
+          "desc": "Careful, patient treatment builds the clinic's name, with patients coming from across India."
         },
         {
           "year": "2025",
-          "title": "The Next Gen",
-          "desc": "Three generations now serving, integrating modern BAMS diagnostics with ancient faith."
+          "title": "Third Generation",
+          "desc": "Mridul Sengar completes his BAMS. Three generations of the family now practise together."
         },
         {
           "year": "Today",
-          "title": "Global Vision",
-          "desc": "Affiliated with AYUSH & NIMA, innovating tradition for the modern world."
+          "title": "Affiliated Practice",
+          "desc": "Affiliated with AYUSH and NIMA, offering consultations at the clinic and online."
         }
       ]
     },
     "standout": {
-      "heading": "What Makes Us Stand Out",
+      "heading": "Why Patients Trust Us",
       "items": [
-        "Prioritizing health",
-        "Nationwide trust",
-        "Generational expertise",
-        "Natural & safe",
+        "Your health comes first",
+        "Trusted across India",
+        "Three generations of Vaidyas",
+        "Natural Ayurvedic medicines",
         "AYUSH & NIMA Affiliated",
-        "Holistic healing"
+        "Whole-person care"
       ],
       "bookButton": "Book an Appointment",
-      "closingQuote": "\"Shree Mrikula Ji Clinic — healing with trust, care, and the wisdom of Ayurveda since 1975.\""
+      "closingQuote": "\"Shree Mrikula Ji Clinic — Ayurvedic care with trust and attention, since 1975.\""
+    },
+    "answer": {
+      "text": "Shree Mrikula Ji is a family-run Ayurvedic clinic on GT Road, Sikandra Rao. Vaidh Rajendra Singh started it in 1975, and three generations of the family treat patients here today.",
+      "facts": [
+        "Founded in 1975",
+        "3 generations of Vaidyas",
+        "50+ years of practice",
+        "Clinic and online consultations"
+      ]
     }
   },
   "contactPage": {
     "meta": {
       "title": "Contact Us — Shree Mrikula Ji Ayurvedic Clinic",
-      "description": "Reach out to Shree Mrikula Ji Ayurvedic Clinic. Questions about Ayurvedic treatments? We respond within 24 hours."
+      "description": "Contact Shree Mrikula Ji Ayurvedic Clinic, GT Road, Sikandra Rao, Hathras. Call, email or send a message — we reply within 24 hours."
     },
     "hero": {
-      "badge": "Reach Out to Us",
+      "badge": "Contact Us",
       "title": "Get in",
       "titleHighlight": "Touch",
-      "subtitle": "Questions about our Ayurvedic treatments? We respond within 24 hours — always with care."
+      "subtitle": "Have a question about treatment, or want to book a visit? Call, email or send us a message. We reply within 24 hours."
     },
     "infoCards": {
       "location": {
         "label": "Location",
-        "address": "GT Road, Sikandrarao, Hathras",
+        "address": "GT Road, Sikandra Rao, Hathras",
         "state": "Uttar Pradesh — 204215",
         "mapLink": "Open in Google Maps"
       },
@@ -414,7 +410,7 @@
       "email": {
         "label": "Email Us",
         "address": "shrimac.70@gmail.com",
-        "subtitle": "Official Consultation Email",
+        "subtitle": "For consultation queries",
         "sendEmail": "Send email now"
       }
     },
@@ -450,7 +446,7 @@
       "nameRequired": "Name is required",
       "nameMinLength": "At least 3 characters",
       "phoneRequired": "Phone is required",
-      "phoneInvalid": "Enter valid 10-digit mobile number",
+      "phoneInvalid": "Enter a valid 10-digit mobile number",
       "emailRequired": "Email is required",
       "emailInvalid": "Enter a valid email",
       "messageRequired": "Message is required",
@@ -489,9 +485,9 @@
       "emailUs": "Email Us"
     },
     "banner": {
-      "heading": "Authentic Care Since 1975",
+      "heading": "Ayurvedic Care Since 1975",
       "quote": "\"Serving humanity with pure Ayurveda.\"",
-      "attribution": "Vaidh Rajendra Singh & Dr. Lalitendra Singh"
+      "attribution": "Vaidh Rajendra Singh & Vaidh Lalitendra Singh"
     },
     "aria": {
       "heroRegion": "Contact page hero section",
@@ -507,27 +503,36 @@
       "callLink": "Call the clinic",
       "emailLink": "Email the clinic",
       "mapLink": "Open clinic location in Google Maps"
+    },
+    "answer": {
+      "text": "The fastest way to reach the clinic is a call or WhatsApp on +91 97599 91759. You can also visit GT Road, Sikandra Rao, or send a message below — we reply within 24 hours.",
+      "facts": [
+        "Call / WhatsApp: +91 97599 91759",
+        "shrimac.70@gmail.com",
+        "GT Road, Sikandra Rao, Hathras",
+        "Open every day"
+      ]
     }
   },
   "doctorsPage": {
     "meta": {
-      "title": "Our Doctors — Shree Mrikula Ji Ayurvedic Clinic",
-      "description": "Meet our expert Ayurvedic physicians — three generations of authentic healing wisdom."
+      "title": "Ayurvedic Doctors (Vaidya) in Sikandra Rao — Shree Mrikula Ji",
+      "description": "Meet the Vaidyas of Shree Mrikula Ji Ayurvedic Clinic — three generations of one family, treating patients in Sikandra Rao since 1975."
     },
     "hero": {
-      "badge": "Meet Our Healers",
-      "title": "Our Expert Physicians",
-      "subtitle": "Three generations of authentic Ayurvedic expertise — from traditional Vaidh wisdom to modern BAMS certification."
+      "badge": "Meet Our Vaidyas",
+      "title": "Our Doctors",
+      "subtitle": "Three generations of one family — from the founder, an Ayurvedacharya, to the youngest, a BAMS graduate."
     },
     "trustBar": {
       "patients": "5,00,000+ Patients Treated",
       "affiliated": "AYUSH & NIMA Affiliated",
-      "service": "50+ Years of Combined Service",
-      "natural": "100% Natural Treatments"
+      "service": "50+ Years of Service",
+      "natural": "Classical Ayurvedic Treatment"
     },
     "section": {
-      "heading": "Our Healing Team",
-      "subtext": "Each doctor brings unique expertise. Book directly with your preferred physician below."
+      "heading": "Our Team",
+      "subtext": "Each doctor has their own areas of experience. Choose who you would like to see and book below."
     },
     "card": {
       "experience": "Experience",
@@ -541,23 +546,32 @@
       "cards": "Loading doctors..."
     },
     "cta": {
-      "heading": "Not Sure Which Doctor to Consult?",
-      "subtext": "Contact us and our team will guide you to the right specialist for your condition.",
+      "heading": "Not Sure Which Doctor to See?",
+      "subtext": "Call or message us and we will suggest the right doctor for your problem.",
       "bookButton": "Book an Appointment",
       "contactButton": "Contact Us"
+    },
+    "answer": {
+      "text": "Three Vaidyas from one family see patients here: Vaidh Rajendra Singh (founder), Vaidh Lalitendra Singh and Dr. Mridul Sengar. Pick a doctor below and book a 15-minute slot.",
+      "facts": [
+        "Clinic: 8 AM–2 PM, 4–6 PM",
+        "Online: 6–8 PM",
+        "Open every day",
+        "No login needed to book"
+      ]
     }
   },
   "appointmentPage": {
     "meta": {
-      "title": "Book Appointment — Shree Mrikula Ji Ayurvedic Clinic",
-      "description": "Book a physical or online Ayurvedic consultation with our expert physicians."
+      "title": "Book an Ayurvedic Consultation — Shree Mrikula Ji, Sikandra Rao",
+      "description": "Book an in-clinic or online Ayurvedic consultation at Shree Mrikula Ji Ayurvedic Clinic, Sikandra Rao."
     },
     "hero": {
       "badge": "Book an Appointment",
-      "title": "Schedule Your Healing Journey",
-      "subtitle": "Book a physical or online consultation with our expert Ayurvedic physicians.",
-      "loginRequired": "required to confirm booking",
-      "loginLink": "Login",
+      "title": "Book a Consultation",
+      "subtitle": "Visit the clinic or consult by video call. Pick a doctor, a date and a 15-minute slot.",
+      "loginRequired": "to see all your bookings in one place (optional)",
+      "loginLink": "Log in",
       "prefillLabel": "Booking with:"
     },
     "steps": {
@@ -567,7 +581,7 @@
     },
     "step1": {
       "heading": "Pick a Date & Time",
-      "subtext": "Choose your doctor, date, consultation type, and 15-minute slot.",
+      "subtext": "Choose your doctor, the date, the type of consultation and a 15-minute slot.",
       "doctorLabel": "Select Doctor",
       "required": "*",
       "loadingDoctors": "Loading doctors...",
@@ -579,7 +593,7 @@
       "more": "More",
       "consultTypeLabel": "Consultation Type",
       "physical": {
-        "title": "Physical Consultation",
+        "title": "In-Clinic Consultation",
         "subtitle": "Visit the clinic in person",
         "days": "Mon – Sun",
         "hours": "8:00 AM – 2:00 PM & 4:00 PM – 6:00 PM",
@@ -593,7 +607,7 @@
         "slots": "15-min slots"
       },
       "physicalSlots": {
-        "heading": "Physical Consultation Slots",
+        "heading": "In-Clinic Consultation Slots",
         "subtext": "Morning 8:00 AM – 2:00 PM & Evening 4:00 PM – 6:00 PM · Each slot is 15 minutes"
       },
       "onlineSlots": {
@@ -604,7 +618,7 @@
     },
     "step2": {
       "heading": "Your Details",
-      "subtext": "Please fill in accurate personal information.",
+      "subtext": "Please enter correct details so we can reach you.",
       "fullName": "Full Name",
       "fullNamePlaceholder": "Your full name",
       "phone": "Phone Number",
@@ -626,11 +640,11 @@
     "step3": {
       "heading": "Confirm Your Appointment",
       "subtext": "Review your details before confirming.",
-      "loginBanner": "You must",
-      "loginLink": "login or register",
-      "loginBannerSuffix": "to confirm this appointment.",
-      "physicalLabel": "Physical Consultation",
-      "physicalSub": "In-clinic visit · GT Road, Sikandrarao",
+      "loginBanner": "No account needed to book.",
+      "loginLink": "Log in or register",
+      "loginBannerSuffix": "if you want to track your appointments.",
+      "physicalLabel": "In-Clinic Consultation",
+      "physicalSub": "In-clinic visit · GT Road, Sikandra Rao",
       "onlineLabel": "Online Consultation",
       "onlineSub": "Video call · Link will be sent to your email",
       "summary": {
@@ -655,7 +669,7 @@
       "backToDoctors": "Back to Doctors",
       "continue": "Continue",
       "confirmButton": "Confirm Appointment",
-      "loginToConfirm": "Login to Confirm",
+      "loginToConfirm": "Log In to Confirm",
       "booking": "Booking..."
     },
     "success": {
@@ -664,8 +678,8 @@
       "summary": {
         "patient": "Patient",
         "type": "Type",
-        "physical": "🏥 Physical Consultation",
-        "online": "💻 Online Consultation",
+        "physical": "In-Clinic Consultation",
+        "online": "Online Consultation",
         "date": "Date",
         "time": "Time",
         "phone": "Phone",
@@ -678,15 +692,15 @@
     "validation": {
       "nameRequired": "Full name is required",
       "nameMinLength": "At least 3 characters",
-      "nameLettersOnly": "Letters only",
+      "nameLettersOnly": "Please use letters only (Hindi or English)",
       "phoneRequired": "Phone is required",
-      "phoneInvalid": "Valid 10-digit Indian mobile",
+      "phoneInvalid": "Valid 10-digit Indian mobile number",
       "emailRequired": "Email is required",
       "emailInvalid": "Valid email required",
       "ageRequired": "Age is required",
       "ageMin": "Age must be ≥ 1",
       "ageMax": "Enter a valid age",
-      "notesRequired": "Please describe your symptoms or health concerns",
+      "notesRequired": "Please describe your symptoms or health problem",
       "notesTooShort": "Please provide more detail (at least 5 characters)",
       "genderRequired": "Please select a gender"
     },
@@ -701,36 +715,45 @@
       "doctorGrid": "Select a doctor",
       "consultTypeGrid": "Select consultation type",
       "successRegion": "Appointment confirmed"
+    },
+    "answer": {
+      "text": "Book in three steps: pick a Vaidya, a date and a 15-minute slot, add your name and phone, and confirm. No account is needed.",
+      "facts": [
+        "Clinic: 8 AM–2 PM, 4–6 PM",
+        "Online video call: 6–8 PM",
+        "15-minute slots",
+        "No login needed"
+      ]
     }
   },
   "products": {
     "meta": {
-      "title": "Ayurvedic Products — Shree Mrikula Ji",
-      "description": "Browse authentic Ayurvedic formulations for immunity, organ health, respiratory care, and more."
+      "title": "Ayurvedic Medicines & Products — Shree Mrikula Ji",
+      "description": "Ayurvedic formulations for immunity, organ health, breathing problems and more, from Shree Mrikula Ji Ayurvedic Clinic."
     },
     "hero": {
-      "heading": "Ayurvedic Catalog",
-      "subheading": "Authentic formulations for total body transformation.",
+      "heading": "Ayurvedic Products",
+      "subheading": "Ayurvedic formulations for everyday health. Ask our Vaidyas which one suits you.",
       "loginNotice": "Please",
-      "loginLink": "login",
+      "loginLink": "log in",
       "loginNoticeSuffix": "to add products to your cart",
       "searchPlaceholder": "Search for a product or health concern...",
       "clearSearch": "Clear search"
     },
     "badges": {
-      "natural": "100% Natural Guarantee",
+      "natural": "Authentic Ayurvedic",
       "topRated": "Top Rated"
     },
     "featured": {
       "dosageLabel": "Dosage: 1–2 tablets twice daily",
       "benefit1Title": "Sharir Pushti:",
-      "benefit1Desc": "Builds a robust foundation and increases strength.",
+      "benefit1Desc": "Helps build strength and stamina.",
       "benefit2Title": "Medhya:",
-      "benefit2Desc": "Sharpens focus and reduces mental fatigue."
+      "benefit2Desc": "Supports focus and helps reduce mental tiredness."
     },
     "card": {
       "addToCart": "Add to Cart",
-      "loginToAdd": "Login to Add",
+      "loginToAdd": "Log In to Add",
       "inStock": "In Stock",
       "outOfStock": "Out of Stock",
       "priceLabel": "Price"
@@ -772,7 +795,15 @@
       "cityRequired": "Town/City is required",
       "stateRequired": "Please select a state"
     },
-    "footer": "© 2026 Shree Mrikula ji Ayurvedic Clinic • Authenticity & Potency Guaranteed"
+    "footer": "© 2026 Shree Mrikula Ji Ayurvedic Clinic • Authentic Ayurvedic formulations",
+    "answer": {
+      "text": "Ayurvedic medicines and formulations from the clinic. Add them to your cart and order with a free account. Not sure which one suits you? Ask a Vaidya first.",
+      "facts": [
+        "From Shree Mrikula Ji clinic",
+        "Free account to order",
+        "Ask a Vaidya before starting a medicine"
+      ]
+    }
   },
   "cart": {
     "meta": {
@@ -783,7 +814,7 @@
     "continueShopping": "Continue Shopping",
     "empty": {
       "heading": "Nothing here yet",
-      "subtext": "Browse our Ayurvedic catalog and add products to your cart.",
+      "subtext": "Browse our Ayurvedic products and add them to your cart.",
       "browseBtn": "Browse Products"
     },
     "item": {
@@ -811,7 +842,7 @@
         "address": "Delivery Address",
         "payment": "Payment Method",
         "processing": "Placing Order…",
-        "success": "Order Placed! 🎉"
+        "success": "Order Placed!"
       },
       "stepLabel": "Step {{step}} of 2",
       "itemCount": "{{count}} item",
@@ -842,7 +873,7 @@
       "upi": {
         "title": "UPI",
         "subtitle": "GPay, PhonePe, Paytm, etc.",
-        "whatsappNotice": "After placing your order, our payment QR code will be shared with you via WhatsApp for secure payment confirmation."
+        "whatsappNotice": "After you place your order, we will send our payment QR code to you on WhatsApp."
       },
       "confirmCod": "Confirm Order (COD)",
       "confirmUpi": "Confirm Order (UPI)",
@@ -854,7 +885,7 @@
         "heading": "Order Confirmed!",
         "message": "Your order has been placed. We'll contact you at",
         "messageSuffix": "to confirm dispatch.",
-        "upiNote": "Our payment QR code will be shared with you via WhatsApp for secure payment confirmation.",
+        "upiNote": "We will send our payment QR code to you on WhatsApp.",
         "upiNoteSuffix": "",
         "viewOrders": "View My Orders",
         "shopMore": "Shop More"
@@ -873,8 +904,8 @@
   },
   "blog": {
     "pageTitle": "Our Blog",
-    "pageSubtitle": "Expert insights on Ayurveda, wellness & natural living",
-    "badge": "Knowledge & Wellness",
+    "pageSubtitle": "Articles on Ayurveda, diet and everyday health",
+    "badge": "Health Articles",
     "readMore": "Read More",
     "backToBlogs": "Back to Blogs",
     "allBlogs": "All Blogs",
@@ -888,5 +919,711 @@
     "loading": "Loading...",
     "articles": "articles",
     "couldNotLoad": "Could not load blogs."
+  },
+  "quickActions": {
+    "call": "Call",
+    "whatsapp": "WhatsApp",
+    "book": "Book",
+    "whatsappLabel": "Chat with the clinic on WhatsApp",
+    "whatsappMessage": "Namaste, I would like to know about a consultation at Shree Mrikula Ji Ayurvedic Clinic."
+  },
+  "common": {
+    "loadErrorTitle": "Could not load this right now",
+    "loadErrorText": "Please try again in a moment, or call the clinic directly.",
+    "retry": "Try again",
+    "callClinic": "Call the clinic"
+  },
+  "bookingErrors": {
+    "slotTaken": "Sorry, this time slot was just booked by someone else. Please go back and choose another time.",
+    "tooMany": "This phone number already has several upcoming bookings. Please call the clinic to book more.",
+    "invalidPhone": "Please check the phone number and try again.",
+    "generic": "The booking could not be saved. Please try again, or call the clinic to book."
+  },
+  "topBar": {
+    "hours": "Open daily · 8 AM – 2 PM, 4 – 6 PM · Online 6 – 8 PM",
+    "contact": "Call / WhatsApp:"
+  },
+  "founderBand": {
+    "readStory": "Read the clinic's story"
+  },
+  "trustStrip": {
+    "yearsValue": "50+",
+    "yearsLabel": "years of practice",
+    "patientsValue": "5,00,000+",
+    "patientsLabel": "patients treated",
+    "openValue": "7 days",
+    "openLabel": "at the clinic and online",
+    "affiliatedValue": "AYUSH · NIMA",
+    "affiliatedLabel": "affiliated practice"
+  },
+  "checkoutGate": {
+    "button": "Log in to Checkout",
+    "note": "Your cart is saved on this device. Log in or create a free account to place the order — your items will move to your account."
+  },
+  "authExtra": {
+    "confirmEmailSent": "Account created. We have sent a confirmation link to your email — open it, then log in here.",
+    "invalidCredentials": "Email or password is incorrect.",
+    "alreadyRegistered": "An account with this email already exists. Please log in instead.",
+    "generic": "Something went wrong. Please try again in a moment."
+  },
+  "prakriti": {
+    "meta": {
+      "title": "Free Prakriti Test (Vata, Pitta, Kapha) — Shree Mrikula Ji",
+      "description": "A free 8-minute self-check of your Prakriti (body type), current imbalance and body estimates, with a simple diet, exercise and daily-routine plan. Free account needed to see the report."
+    },
+    "home": {
+      "badge": "Free self-check",
+      "title": "Prakriti Check",
+      "subtitle": "Answer simple questions about your body, habits and the last two weeks. Get your Ayurvedic body type and a plan you can start today.",
+      "whatYouGetTitle": "What you get",
+      "whatYouGet": {
+        "prakriti": "Your Prakriti — the body type you were born with",
+        "vikriti": "What looks out of balance right now",
+        "body": "Body estimates: BMI, body fat, healthy weight and daily calories",
+        "plan": "A simple diet, exercise and daily-routine plan for you"
+      },
+      "time": "Takes about 8 minutes",
+      "privacy": "Free account needed to see your report. It is saved in your account so our Vaidyas can see it — only with your consent.",
+      "disclaimerTitle": "Please note",
+      "disclaimer": "This is a self-assessment for general guidance. It is not a diagnosis and does not replace a consultation with a Vaidya.",
+      "start": "Start the check",
+      "resume": "Resume (step {{step}} of {{total}})",
+      "resumeHint": "You have an unfinished check saved on this device.",
+      "startFresh": "Start fresh",
+      "confirmStartFresh": "Your unfinished answers will be cleared. Start again?",
+      "savedReports": "Your saved reports",
+      "noReports": "No saved reports yet. Your reports will appear here after you finish a check.",
+      "reportItem": "{{name}} · {{date}}",
+      "export": "Export reports",
+      "exportHint": "Download a backup file to keep or move to another phone.",
+      "import": "Import reports",
+      "importError": "This file could not be read. Please choose a report file exported from Prakriti Check.",
+      "importSuccess": "{{count}} report(s) imported.",
+      "importSkipped": "{{count}} skipped (already saved or not valid).",
+      "deleteAll": "Delete all reports",
+      "confirmDeleteAll": "Delete all saved reports from this device? This cannot be undone.",
+      "view": "View",
+      "delete": "Delete",
+      "confirmDelete": "Delete this report? This cannot be undone."
+    },
+    "steps": {
+      "about": "About you",
+      "prakriti": "Prakriti",
+      "vikriti": "Current state",
+      "review": "Review"
+    },
+    "nav": {
+      "back": "Back",
+      "next": "Next",
+      "seeReport": "See my report",
+      "saveAndExit": "Save and exit",
+      "saved": "Saved on this device"
+    },
+    "progress": {
+      "step": "Step {{step}} of {{total}}",
+      "stepLabel": "Step {{step}} of {{total}}: {{label}}",
+      "percent": "{{percent}}% done"
+    },
+    "about": {
+      "title": "About you",
+      "intro": "These details help us estimate your body measures and keep your plan safe.",
+      "profileName": "Name (optional)",
+      "profileNameHelp": "Only to tell reports apart on this device, e.g. “Papa” or “Me”.",
+      "age": "Age",
+      "ageHelp": "In years",
+      "sex": "Sex",
+      "male": "Male",
+      "female": "Female",
+      "sexHelp": "Used only for body-measure formulas.",
+      "height": "Height",
+      "heightUnits": {
+        "cm": "cm",
+        "ftIn": "ft / in"
+      },
+      "feet": "ft",
+      "inches": "in",
+      "weight": "Weight",
+      "weightUnits": {
+        "kg": "kg",
+        "lbs": "lbs"
+      },
+      "waist": "Waist (optional)",
+      "waistHelp": "Measure around your belly at the navel, breathing out normally.",
+      "waistTip": "No tape? Wrap a thread around your waist at the navel, mark it, then measure the thread against a scale or ruler.",
+      "activity": "How active are you?",
+      "goal": "What is your main goal?",
+      "diet": "What do you eat?",
+      "screeningTitle": "A few safety questions",
+      "screeningIntro": "These help us avoid advice that may not be safe for you.",
+      "pregnant": "Are you pregnant or breastfeeding?",
+      "yes": "Yes",
+      "no": "No",
+      "conditions": "Do you have any of these health conditions?",
+      "conditionsHelp": "Tick all that apply.",
+      "noneOfThese": "None of these",
+      "underAgeTitle": "This check is for adults",
+      "underAgeText": "Prakriti Check is made for people aged 18 and above. For children and teenagers, please consult a doctor or our Vaidya directly."
+    },
+    "quiz": {
+      "prakritiTitle": "Your Prakriti (nature since childhood)",
+      "prakritiIntro": "Think about most of your life, not just recent weeks. Pick the answer that fits you best, even if it is not perfect.",
+      "vikritiTitle": "Your current state",
+      "vikritiIntro": "Only the last 2 weeks. How have you actually felt recently?",
+      "answered": "{{count}} of {{total}} answered",
+      "page": "Page {{page}} of {{pages}}",
+      "pickOne": "Choose one"
+    },
+    "flow": {
+      "mixedOption": "A bit of all three / can't pick one",
+      "sections": {
+        "about": "About you",
+        "nature": "Your nature",
+        "recent": "Last 2 weeks",
+        "finish": "All done"
+      },
+      "question": "Question {{n}}",
+      "liveQuestion": "Question {{n}}, {{section}}",
+      "continue": "Continue",
+      "skip": "Skip",
+      "tapHint": "Tap an answer — the next question comes up by itself.",
+      "natureFrame": "Think about most of your life, not just recent weeks.",
+      "recentFrame": "Only the last 2 weeks.",
+      "skippedNote": "Your Prakriti is clear — we skipped {{count}} questions that couldn’t change it.",
+      "namePrompt": "Whose check is this?",
+      "agePrompt": "How old are you?",
+      "sexPrompt": "What is your sex?",
+      "bodyPrompt": "Your height and weight",
+      "waistPrompt": "Your waist size (optional)",
+      "finishTitle": "All done!",
+      "finishText": "Your report is ready. Here is what you will see:",
+      "editAnswers": "Want to change something? Edit:",
+      "editSection": "Edit {{section}}"
+    },
+    "review": {
+      "title": "Check your answers",
+      "intro": "Look over your details. Tap “Edit” to change anything, then see your report.",
+      "edit": "Edit",
+      "aboutSummary": "{{age}} yrs · {{height}} cm · {{weight}} kg",
+      "prakritiDone": "Prakriti questions: {{count}} of {{total}} answered",
+      "vikritiDone": "Current-state questions: {{count}} of {{total}} answered",
+      "notSet": "Not given"
+    },
+    "validation": {
+      "required": "Please fill this in.",
+      "range": "Please enter a value between {{min}} and {{max}}.",
+      "underAge": "This check is for ages 18 and above.",
+      "incomplete": "Please answer all questions on this step to continue.",
+      "fixBelow": "Please fix the highlighted fields.",
+      "tooLong": "Please keep this under {{max}} characters."
+    },
+    "report": {
+      "title": "Your Prakriti Check report",
+      "generatedOn": "Made on {{date}}",
+      "forName": "For {{name}}",
+      "estimate": "estimate",
+      "selfAssessment": "Self-assessment, not a diagnosis.",
+      "adaptiveNote": "Based on {{answered}} of {{total}} nature questions — the rest could not change your result.",
+      "sections": {
+        "summary": "Summary",
+        "prakriti": "Your Prakriti",
+        "vikriti": "Current imbalance",
+        "body": "Body estimates",
+        "dhatuAgni": "Dhatu & Agni",
+        "plan": "Your plan"
+      },
+      "doshas": {
+        "V": "Vata",
+        "P": "Pitta",
+        "K": "Kapha"
+      },
+      "compare": {
+        "prakriti": "Prakriti (since birth)",
+        "vikriti": "Vikriti (last 2 weeks)",
+        "vikritiNote": "Prakriti is shown in percent. Vikriti is not a percent: it counts how many of the 6 questions about the last 2 weeks point to each dosha."
+      },
+      "prakritiTypes": {
+        "vata": {
+          "name": "Vata",
+          "desc": "Light, quick and creative by nature; you do best with warmth, regular meals and enough rest."
+        },
+        "pitta": {
+          "name": "Pitta",
+          "desc": "Sharp, focused and warm by nature; you do best when you stay cool and avoid skipping meals."
+        },
+        "kapha": {
+          "name": "Kapha",
+          "desc": "Steady, strong and calm by nature; you do best with daily activity and light, warm food."
+        },
+        "vata-pitta": {
+          "name": "Vata-Pitta",
+          "desc": "Quick and driven; you need both calm routine and cooling to stay balanced."
+        },
+        "pitta-kapha": {
+          "name": "Pitta-Kapha",
+          "desc": "Strong and determined with good stamina; regular exercise and not overeating keep you balanced."
+        },
+        "vata-kapha": {
+          "name": "Vata-Kapha",
+          "desc": "Sensitive to cold and changes; warm food and a steady routine suit you best."
+        },
+        "tridosha": {
+          "name": "Tridosha (balanced)",
+          "desc": "All three qualities are fairly even in you; a regular, seasonal routine keeps you balanced."
+        }
+      },
+      "vikriti": {
+        "status": {
+          "normal": "Normal",
+          "mild": "Mildly raised",
+          "high": "Raised"
+        },
+        "samaTitle": "In balance",
+        "samaText": "Your answers for the last 2 weeks show no clear imbalance. Keep up your routine.",
+        "aggravatedText": "Right now {{doshas}} looks raised. Your plan focuses on calming it.",
+        "countLabel": "{{count}} of 6 signs"
+      },
+      "dhatu": {
+        "names": {
+          "meda": "Meda (fat tissue)",
+          "mamsa": "Mamsa (muscle)",
+          "asthi": "Asthi (bones & joints)",
+          "rasa": "Rasa (body fluids & nourishment)"
+        },
+        "status": {
+          "kshaya": "Low",
+          "sama": "Balanced",
+          "vriddhi": "High"
+        },
+        "meda": {
+          "kshaya": "Body fat looks low; you may need more nourishment.",
+          "sama": "Body fat looks in a healthy range.",
+          "vriddhi": "Body fat looks higher than ideal."
+        },
+        "mamsa": {
+          "kshaya": "Muscle looks low for your size; strength work and protein can help.",
+          "sama": "Muscle looks in a healthy range.",
+          "vriddhi": "Muscle looks well built."
+        },
+        "asthi": {
+          "kshaya": "Light frame; bones and joints may need extra care and nourishment.",
+          "sama": "Bones and joints look balanced.",
+          "vriddhi": "Heavy, sturdy frame."
+        },
+        "rasa": {
+          "kshaya": "Signs of dryness; you may need more fluids and nourishing food.",
+          "sama": "Body fluids look balanced.",
+          "vriddhi": "Signs of heaviness or water retention."
+        },
+        "thinFat": "Your weight looks normal but body fat looks high. Strength exercise matters more than dieting for you."
+      },
+      "agni": {
+        "title": "Agni (digestive fire)",
+        "types": {
+          "sama": {
+            "name": "Sama Agni (balanced)",
+            "desc": "Digestion is regular and comfortable."
+          },
+          "vishama": {
+            "name": "Vishama Agni (irregular)",
+            "desc": "Hunger and digestion keep changing, often with gas or bloating."
+          },
+          "tikshna": {
+            "name": "Tikshna Agni (sharp)",
+            "desc": "Strong, fast digestion that can lead to acidity or burning."
+          },
+          "manda": {
+            "name": "Manda Agni (slow)",
+            "desc": "Slow digestion, with heaviness after meals."
+          }
+        }
+      },
+      "sharira": {
+        "title": "Body build (Sharira)",
+        "types": {
+          "karshya": {
+            "name": "Lean (Karshya)",
+            "desc": "Lighter than ideal; focus on nourishment and strength."
+          },
+          "madhyama": {
+            "name": "Medium (Madhyama)",
+            "desc": "A balanced build."
+          },
+          "sthulata": {
+            "name": "Heavy (Sthulata)",
+            "desc": "Heavier than ideal; focus on activity and lighter food."
+          }
+        }
+      },
+      "bmiBands": {
+        "under": "Underweight",
+        "normal": "Normal",
+        "overweight": "Overweight",
+        "obese": "Obese",
+        "obese1": "Obese (grade 1)",
+        "obese2": "Obese (grade 2)",
+        "obese3": "Obese (grade 3)"
+      },
+      "bmiScale": {
+        "asian": "Asian-Indian scale",
+        "who": "WHO scale"
+      },
+      "bfBands": {
+        "veryLow": "Very low",
+        "fit": "Fit",
+        "acceptable": "Acceptable",
+        "high": "High"
+      },
+      "waistBands": {
+        "ok": "Healthy",
+        "increased": "Increased risk",
+        "high": "High risk"
+      },
+      "metrics": {
+        "bmi": "BMI",
+        "bodyFat": "Body fat",
+        "bodyFatRange": "Likely range {{low}}–{{high}}%",
+        "bodyFatNote": "In Indians this formula often reads 3–6 points low, so your real figure may be a little higher.",
+        "lbm": "Lean body mass",
+        "fatMass": "Fat mass",
+        "ffmi": "Muscle index (FFMI)",
+        "bmr": "Calories at rest (BMR)",
+        "tdee": "Daily calories used (TDEE)",
+        "healthyWeight": "Healthy weight for your height",
+        "healthyWeightRange": "{{min}}–{{max}} kg",
+        "waistRatio": "Waist-to-height ratio",
+        "kg": "{{value}} kg",
+        "kcal": "{{value}} kcal",
+        "percent": "{{value}}%"
+      },
+      "calorie": {
+        "title": "Daily calorie target",
+        "perDay": "{{kcal}} kcal / day",
+        "goals": {
+          "maintain": "To stay as you are",
+          "fatLoss": "For slow, safe fat loss",
+          "leanMass": "To build strength",
+          "digestion": "To support digestion"
+        },
+        "blockedTitle": "Fat-loss target not set",
+        "blockedText": "For your safety we have shown your maintenance calories instead. Please plan weight loss with a Vaidya.",
+        "reasons": {
+          "bmiLow": "Your BMI is already below the healthy range.",
+          "redFlag": "Your report has a health caution.",
+          "pregnancy": "Dieting is not advised during pregnancy or breastfeeding.",
+          "condition": "You have a health condition that needs a doctor’s guidance."
+        },
+        "notes": {
+          "recomposition": "At your current weight, eat at maintenance and focus on strength training — you can build muscle and lose fat together."
+        }
+      },
+      "plan": {
+        "focus": "Plan focus: {{dosha}}",
+        "focusNames": {
+          "vata": "calming Vata",
+          "pitta": "cooling Pitta",
+          "kapha": "lightening Kapha",
+          "sama": "keeping balance"
+        },
+        "tabs": {
+          "diet": "Diet",
+          "exercise": "Exercise",
+          "routine": "Daily routine"
+        },
+        "tastesTitle": "Tastes to prefer",
+        "tastes": {
+          "sweet": "Sweet",
+          "sour": "Sour",
+          "salty": "Salty",
+          "pungent": "Pungent (spicy)",
+          "bitter": "Bitter",
+          "astringent": "Astringent"
+        },
+        "favour": "Eat more of",
+        "limit": "Eat less of",
+        "exerciseTitle": "Exercise for you",
+        "routineTitle": "Your daily routine",
+        "notesTitle": "Keep in mind",
+        "vaidyaNote": "Discuss with a Vaidya before starting any medicine.",
+        "empty": "No items for this section."
+      },
+      "safety": {
+        "bannerTitle": "Please consult a doctor first",
+        "bannerText": "Some of your answers need personal medical advice. Use this report only as general information and talk to a Vaidya or doctor before changing your diet or exercise.",
+        "redFlags": {
+          "bmiVeryLow": "Your BMI is very low. Please see a doctor soon.",
+          "bmiVeryHigh": "Your BMI is very high. A doctor should guide your weight plan.",
+          "waistHigh": "Your waist is large for your height, which raises the risk of sugar and heart problems.",
+          "pregnancy": "During pregnancy or breastfeeding, follow your doctor’s advice on diet and exercise.",
+          "condition": "You have {{condition}}. Please check every change with your doctor."
+        },
+        "age65": "Above 65, start any new exercise slowly and check with your doctor first. High-intensity exercise has been left out."
+      },
+      "actions": {
+        "book": "Book with a Vaidya",
+        "bookHint": "A short summary will be added to your booking. You can read and change it before sending.",
+        "print": "Print / Save PDF",
+        "delete": "Delete report",
+        "confirmDelete": "Delete this report? This cannot be undone.",
+        "back": "Back to Prakriti Check"
+      },
+      "bookingNote": "Prakriti Check (self-assessment): {{type}} Prakriti, current imbalance: {{vikriti}}, BMI {{bmi}}.",
+      "bookingNoteSama": "none",
+      "notFound": "Report not found",
+      "notFoundText": "This report is not on this device or in your account. It may have been deleted, or saved in another account.",
+      "print": {
+        "clinicName": "Shree Mrikula Ji Ayurvedic Clinic",
+        "clinicAddress": "Sikandra Rao, Hathras · +91 97599 91759",
+        "title": "Prakriti Check report",
+        "name": "Name",
+        "date": "Date",
+        "notDiagnosis": "Self-assessment — not a diagnosis",
+        "profile": "Age {{age}} · {{sex}} · {{height}} cm · {{weight}} kg",
+        "waist": "Waist {{waist}} cm",
+        "dosha": "Dosha",
+        "status": "Status",
+        "dhatuTitle": "Dhatu (body tissues)",
+        "dhatuCol": "Dhatu",
+        "noteCol": "What it means",
+        "estimatesNote": "All body figures are estimates worked out from your height, weight, age, sex and waist. They are not measurements.",
+        "footer": "Self-assessment for general guidance, not a medical diagnosis. Please consult a Vaidya.",
+        "page": "Page",
+        "book": "Book a consultation: +91 97599 91759 / shrimac.com/appointment"
+      }
+    },
+    "entry": {
+      "badge": "New",
+      "title": "Know your Prakriti in 8 minutes",
+      "text": "Find your Ayurvedic body type, what is out of balance right now, and a simple plan for diet, exercise and daily routine.",
+      "button": "Start the free check",
+      "footerLink": "Prakriti Check",
+      "servicesLink": "Try the free Prakriti Check"
+    },
+    "cloud": {
+      "gateTitle": "One last step: your free account",
+      "gateText": "Create a free account (or log in) to see your report. Your answers are saved on this device.",
+      "signUp": "Sign up",
+      "logIn": "Log in",
+      "checkingLogin": "Checking your login…",
+      "loggedInAs": "Logged in as {{name}}",
+      "consentLabel": "I agree that this report will be saved in my account and that the clinic's Vaidyas and staff can see it. I can delete it any time from My Bookings or the Prakriti Check page.",
+      "consentRequired": "Please tick the box to agree before seeing your report.",
+      "saving": "Saving your report…",
+      "saveFailedTitle": "Your report could not be saved",
+      "tryAgain": "Try again",
+      "errors": {
+        "notSetUp": "Reports aren't set up on the server yet. Please try again later or call the clinic.",
+        "notLoggedIn": "Please log in again.",
+        "consent": "Please tick the consent box first.",
+        "notAllowed": "Your account is not allowed to do this.",
+        "notFound": "This report was not found.",
+        "tooLarge": "This report is too large to save.",
+        "invalid": "This report could not be read.",
+        "network": "Could not reach the server. Please check your internet and try again.",
+        "generic": "Something went wrong. Please try again."
+      },
+      "saveProgressHint": "Log in to save your progress across devices.",
+      "saveProgressLink": "Log in",
+      "myReportsTitle": "My saved reports",
+      "myReportsHint": "Saved in your account. The clinic's Vaidyas can see them. You can delete any report.",
+      "noCloudReports": "No reports saved in your account yet.",
+      "loading": "Loading your reports…",
+      "deviceReportsTitle": "Older reports on this device",
+      "noDeviceReports": "No other reports on this device.",
+      "confirmDelete": "Delete this report from your account? The clinic will no longer see it. This cannot be undone.",
+      "deleteFailed": "The report could not be deleted. Please try again.",
+      "loginToView": "Log in to see this report",
+      "loginToViewText": "This report is saved in an account. Log in with the account that made it.",
+      "loadingReport": "Loading the report…",
+      "patientLine": "Patient: {{name}} · {{phone}}",
+      "historyTab": "Prakriti reports",
+      "startCheck": "Take the Prakriti Check",
+      "imbalance": "Imbalance: {{dosha}}",
+      "noImbalance": "No clear imbalance"
+    }
+  },
+  "servicesPage": {
+    "meta": {
+      "title": "Ayurvedic Treatments — Shree Mrikula Ji Clinic, Sikandra Rao",
+      "description": "Ayurvedic treatment for fever, digestion, liver, kidney, joint pain, skin, heart, women's, men's and children's health — at the clinic in Sikandra Rao, Hathras, or online."
+    },
+    "explorerTitle": "Find your treatment",
+    "explorerLead": "Pick a group, then open a treatment to see who it is for, what it covers and common questions.",
+    "groups": {
+      "all": "All",
+      "inside": "Digestion, kidney & heart",
+      "painSkin": "Pain & skin",
+      "family": "Women, men & children",
+      "feverLifestyle": "Fever & lifestyle"
+    },
+    "count": "{{count}} treatments",
+    "open": "See details",
+    "detail": {
+      "back": "All treatments",
+      "whoTitle": "Who it is for",
+      "whoLead": "This treatment is for people dealing with:",
+      "coversTitle": "What it covers",
+      "coversLead": "The Vaidya looks at the likely cause, not only the symptoms. Care can include:",
+      "howTitle": "How treatment works",
+      "faqTitle": "Questions about {{service}}",
+      "bookTitle": "Book a consultation for {{service}}",
+      "bookLead": "At the clinic in Sikandra Rao or online in the evening. No login needed to book.",
+      "related": "Related treatments",
+      "notFound": "This treatment page was not found.",
+      "faq": [
+        {
+          "q": "Can I consult online for {{service}}?",
+          "a": "Yes. Choose an online consultation while booking and pick a slot between 6 PM and 8 PM. If the Vaidya needs to see you in person, they will tell you."
+        },
+        {
+          "q": "How long will the treatment take?",
+          "a": "It depends on the person and how long the problem has been there. The Vaidya explains the plan and the expected time after the first consultation."
+        },
+        {
+          "q": "What should I bring to the first visit?",
+          "a": "Any old reports, prescriptions and the medicines you take now. They help the Vaidya understand your case."
+        },
+        {
+          "q": "Do I need to follow a diet (parhez)?",
+          "a": "Usually yes. The Vaidya tells you what to eat and what to avoid for your condition. General pathya and apathya are on the Treatments page."
+        }
+      ]
+    }
+  },
+  "blogsPage": {
+    "meta": {
+      "title": "Ayurveda Articles & Health Tips — Shree Mrikula Ji",
+      "description": "Simple Ayurveda articles from the Vaidyas of Shree Mrikula Ji Ayurvedic Clinic: diet, daily routine, seasons and common health problems."
+    }
+  },
+  "historyPage": {
+    "meta": {
+      "title": "My Appointments & Orders — Shree Mrikula Ji",
+      "description": "Your appointments, orders and Prakriti reports."
+    }
+  },
+  "hero2": {
+    "headline": "We listen to your pulse first.",
+    "sub": "Three generations of Vaidyas in Sikandra Rao, since 1975. Classical Ayurvedic treatment at the clinic or online.",
+    "nadi": {
+      "title": "The three pulses of Ayurveda",
+      "hint": "Pick one and watch its rhythm.",
+      "note": "An illustration only — a Vaidya reads your pulse in person.",
+      "V": {
+        "chip": "Vata",
+        "gait": "Sarpa",
+        "name": "Vata — Sarpa gati",
+        "desc": "Quick and wavy, like a snake moving. Light and irregular."
+      },
+      "P": {
+        "chip": "Pitta",
+        "gait": "Manduka",
+        "name": "Pitta — Manduka gati",
+        "desc": "Jumping and forceful, like a frog leaping. Sharp and strong."
+      },
+      "K": {
+        "chip": "Kapha",
+        "gait": "Hamsa",
+        "name": "Kapha — Hamsa gati",
+        "desc": "Slow, deep and steady, like a swan gliding on still water."
+      }
+    },
+    "picker": {
+      "title": "What is troubling you?",
+      "sub": "Pick one — we will take you straight to booking.",
+      "notSure": "Not sure",
+      "notSureText": "Start with the free Prakriti Check, or call the clinic.",
+      "pickedText": "Book a consultation for {{label}} — at the clinic or online.",
+      "book": "Book for this",
+      "prakriti": "Free Prakriti Check",
+      "call": "Call the clinic",
+      "hours": "Clinic 8 AM–2 PM, 4–6 PM · Online 6–8 PM"
+    }
+  },
+  "testimonials": {
+    "heading": "What Our Patients Say",
+    "subheading": "In our patients' own words.",
+    "role": "Patient",
+    "items": [
+      {
+        "text": "This clinic is excellent! The staff is friendly and professional. The doctor listened carefully to my problem and provided satisfactory treatment. I felt very comfortable here. I highly recommend it!",
+        "name": "Vikas Yadav"
+      },
+      {
+        "text": "Best ayurveda treatment received by me, many times. Thanks Dr. Lalitendra.",
+        "name": "Dushyant Singh Chauhan"
+      },
+      {
+        "text": "Awesome doctor. Very detailed. They care much about their patients and provide very effective treatment.",
+        "name": "Rahul Rajput"
+      }
+    ]
+  },
+  "process": {
+    "kicker": "How a visit works",
+    "heading": "From booking to feeling better, in four steps",
+    "lead": "Most visits follow the same simple path. Book online or call, meet the Vaidya, get a plan made for you, and come back to check progress.",
+    "steps": [
+      {
+        "title": "Book a slot",
+        "text": "Pick a Vaidya, a date and a 15-minute slot online — no login needed — or just call the clinic."
+      },
+      {
+        "title": "Meet the Vaidya",
+        "text": "At the clinic or on a video call. The Vaidya listens to your problem and checks your pulse (nadi)."
+      },
+      {
+        "title": "Your treatment plan",
+        "text": "Ayurvedic medicines with diet and daily-routine advice for you. Panchakarma when it is needed."
+      },
+      {
+        "title": "Follow-up",
+        "text": "Come back or consult online to review progress. Your bookings stay in My Bookings."
+      }
+    ]
+  },
+  "faq": {
+    "kicker": "Questions",
+    "heading": "Common questions",
+    "lead": "Quick answers about booking, timings and the Prakriti Check.",
+    "items": [
+      {
+        "q": "Do I need an account to book an appointment?",
+        "a": "No. You can book without logging in — pick a Vaidya, a date and a slot, and add your name and phone number. Logging in only lets you see all your bookings in one place."
+      },
+      {
+        "q": "What are the clinic timings?",
+        "a": "The clinic is open every day, 8 AM to 2 PM and 4 PM to 6 PM. Online consultations run from 6 PM to 8 PM."
+      },
+      {
+        "q": "Can I consult online?",
+        "a": "Yes. Choose an online consultation while booking and pick an evening slot between 6 PM and 8 PM."
+      },
+      {
+        "q": "Where is the clinic?",
+        "a": "On GT Road, Sikandra Rao, Hathras, Uttar Pradesh — 204215. Use the Directions button for Google Maps."
+      },
+      {
+        "q": "Is the Prakriti Check a diagnosis?",
+        "a": "No. It is a free self-assessment of your body type and current imbalance, with a simple diet and routine plan. A Vaidya confirms everything in person. You need a free account to see the report."
+      },
+      {
+        "q": "How do I reach the clinic quickly?",
+        "a": "Call or WhatsApp +91 97599 91759. You can also send a message from the Contact page."
+      }
+    ]
+  },
+  "distance": {
+    "title": "How far is the clinic?",
+    "lead": "Allow your location once and we will show the distance and directions. Your location stays on your phone — it is not saved or sent to us.",
+    "button": "Use my location",
+    "directions": "Directions in Google Maps",
+    "km": "About {{km}} km from you (straight line)",
+    "accuracy": "Your position is accurate to about {{m}} m. Road distance will be longer.",
+    "denied": "Location permission was not given. You can still open directions in Google Maps.",
+    "unsupported": "This device cannot share its location. Open directions in Google Maps instead.",
+    "locating": "Finding your location…"
+  },
+  "answerBox": {
+    "label": "In short"
   }
 }

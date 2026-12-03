@@ -38,15 +38,9 @@ export const useBookAppointment = () => {
     setLoading(false);
     if (error) { setError(error.message); return { error }; }
 
-    // Notify admin of new appointment (non-blocking)
-    const dateObj  = new Date(`${form.date}T00:00:00`);
-    const dateStr  = dateObj.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
-    sendAdminApptAlert({
-      patientName: form.name,
-      phone:       form.phone,
-      doctorName:  form.doctor,
-      dateTime:    `${dateStr}, ${form.slot}`,
-    });
+    // Notify the clinic (non-blocking). The server finds the saved booking by
+    // phone and builds the message from it, so no client text is trusted.
+    sendAdminApptAlert({ phone: form.phone });
 
     return { data: null };
   };

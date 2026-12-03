@@ -1,52 +1,30 @@
-// src/components/LanguageSwitcher.jsx
-// Compact EN/हि toggle that:
-//  - Shows current language
-//  - Persists to localStorage via i18n/index.js changeLanguage()
-//  - Applies Hindi font class to body for clean Devanagari rendering
-//  - Works inside Header (desktop + mobile)
-
+// src/components/LanguageSwitcher.jsx — compact icon button (theme D2)
+// Shows a globe-style icon with a tiny label of the language it switches TO.
 import React from 'react';
+import { Languages } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { changeLanguage } from '../i18n/index.js';
+import { changeLanguage } from '../i18n';
 
-/**
- * @param {{ className?: string }} props
- */
 const LanguageSwitcher = ({ className = '' }) => {
-  const { i18n, t } = useTranslation();
+  const { i18n } = useTranslation();
   const currentLang = i18n.language?.split('-')[0] || 'en';
-
-  const toggle = () => {
-    const next = currentLang === 'en' ? 'hi' : 'en';
-    changeLanguage(next);
-  };
+  const next = currentLang === 'en' ? 'hi' : 'en';
+  const label = next === 'hi' ? 'हिंदी में देखें' : 'View in English';
 
   return (
     <button
-      onClick={toggle}
-      aria-label={t('langSwitcher.label')}
-      title={t('langSwitcher.label')}
-      className={`
-        flex items-center gap-1 px-3 py-1.5 rounded-full border text-xs font-bold
-        transition-all duration-200 select-none
-        ${currentLang === 'hi'
-          ? 'bg-amber-50 border-amber-300 text-amber-800 hover:bg-amber-100'
-          : 'bg-emerald-50 border-emerald-300 text-emerald-800 hover:bg-emerald-100'
-        }
-        ${className}
-      `}
+      type="button"
+      onClick={() => changeLanguage(next)}
+      aria-label={label}
+      title={label}
+      className={`relative w-10 h-11 sm:w-11 flex items-center justify-center rounded-lg text-ink hover:bg-haldi-light transition-colors ${className}`}
     >
-      {/* Pill-style dual label */}
+      <Languages size={22} aria-hidden="true" />
       <span
-        className={`transition-opacity duration-200 ${currentLang === 'en' ? 'opacity-100' : 'opacity-40'}`}
+        aria-hidden="true"
+        className={`absolute -bottom-0.5 -right-0.5 min-w-[20px] h-5 px-1 rounded-md bg-ink text-white text-[10px] font-bold leading-5 text-center ${next === 'hi' ? 'font-devanagari' : ''}`}
       >
-        EN
-      </span>
-      <span className="text-slate-400 font-light">|</span>
-      <span
-        className={`transition-opacity duration-200 font-devanagari ${currentLang === 'hi' ? 'opacity-100' : 'opacity-40'}`}
-      >
-        हि
+        {next === 'hi' ? 'हि' : 'EN'}
       </span>
     </button>
   );

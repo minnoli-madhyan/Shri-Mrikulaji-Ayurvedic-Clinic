@@ -1,0 +1,20 @@
+{
+  "name": "Shree Mrikula Ji Ayurvedic Clinic",
+  "short_name": "Shree Mrikula Ji",
+  "description": "Ayurvedic clinic in Sikandra Rao, Hathras, since 1975. Book a consultation at the clinic or online, or take the free Prakriti Check.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#FFFBF2",
+  "theme_color": "#1E5B3A",
+  "lang": "en-IN",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Book Appointment", "url": "/appointment", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Prakriti Check", "url": "/prakriti", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

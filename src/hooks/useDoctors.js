@@ -75,25 +75,23 @@ export const useAdminDoctors = () => {
   };
 
   // Link a doctor row to a Supabase auth user_id
-  const linkDoctorToUser = async (doctorId, userId) => {
-    const { data, error } = await supabase
-      .from('doctors')
-      .update({ user_id: userId })
-      .eq('id', doctorId)
-      .select()
-      .single();
-    if (!error) setDoctors(prev => prev.map(d => d.id === doctorId ? data : d));
-    return { data, error };
+  // Admin only (enforced in the database): link a doctor profile to the login
+  // with this e-mail and give that login the 'doctor' role.
+  // See supabase/migrations/20261202_whatsapp_hardening.sql → admin_link_doctor.
+  const linkDoctorByEmail = async (doctorId, email) => {
+    const { data, error } = await supabase.rpc('admin_link_doctor', { p_doctor_id: doctorId, p_email: email });
+    const linked = Array.isArray(data) ? data[0] : data;
+    if (!error && linked) {
+      setDoctors(prev => prev.map(d => (d.id === doctorId ? { ...d, user_id: linked.user_id } : d)));
+    }
+    return { data: linked, error };
   };
 
-  // Fetch all doctor-role profiles so admin can pick which user to link
-  const fetchDoctorProfiles = async () => {
-    const { data, error } = await supabase
-      .from('profiles')
-      .select('id, full_name, email, role')
-      .eq('role', 'doctor');
-    return { data: data || [], error };
+  const unlinkDoctor = async (doctorId) => {
+    const { error } = await supabase.rpc('admin_unlink_doctor', { p_doctor_id: doctorId });
+    if (!error) setDoctors(prev => prev.map(d => (d.id === doctorId ? { ...d, user_id: null } : d)));
+    return { error };
   };
 
-  return { doctors, loading, addDoctor, updateDoctor, toggleActive, deleteDoctor, linkDoctorToUser, fetchDoctorProfiles };
+  return { doctors, loading, addDoctor, updateDoctor, toggleActive, deleteDoctor, linkDoctorByEmail, unlinkDoctor };
 };

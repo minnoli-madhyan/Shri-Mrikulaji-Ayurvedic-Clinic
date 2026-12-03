@@ -9,9 +9,11 @@
   padding: 0;
 }
 
-/* ── Root font: Poppins (English default) ────────── */
+/* ── Root font: Mukta (English + Devanagari), theme D2 ── */
 body {
-  font-family: 'Poppins', 'Noto Sans Devanagari', sans-serif;
+  font-family: 'Mukta', 'Noto Sans Devanagari', sans-serif;
+  background: #FFFBF2;
+  color: #1C1A17;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -19,30 +21,24 @@ body {
 /* ── Hindi mode: switch body to Noto Sans Devanagari ── */
 /* Applied by changeLanguage() in i18n/index.js          */
 body.lang-hi {
-  font-family: 'Noto Sans Devanagari', 'Poppins', sans-serif;
+  font-family: 'Mukta', 'Noto Sans Devanagari', sans-serif;
   /* Slightly increased line-height for Devanagari readability */
   line-height: 1.75;
   /* Prevent layout shift from Devanagari's taller glyphs   */
   word-break: keep-all;
 }
 
+/* ── Headings: Rozha One display face (theme D2) ── */
+h1, h2 {
+  font-family: 'Rozha One', Georgia, serif;
+  /* Rozha One ships one weight: never let the browser fake a bold */
+  font-synthesis: none;
+  letter-spacing: 0;
+}
+
 /* ── Devanagari utility class (for shloka / Sanskrit) ── */
 .font-devanagari {
   font-family: 'Noto Sans Devanagari', serif;
-}
-
-/* ── Marquee animation ───────────────────────────── */
-@keyframes marquee {
-  0%   { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
-}
-
-.marquee-track {
-  animation: marquee 25s linear infinite;
-}
-
-.marquee-track:hover {
-  animation-play-state: paused;
 }
 
 /* ── Smooth language switcher transition ──────────── */

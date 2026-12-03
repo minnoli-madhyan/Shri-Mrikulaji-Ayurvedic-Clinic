@@ -1,29 +1,16 @@
-import React, { useRef } from 'react';
+// src/pages/AboutUs.jsx — theme D2
+import React from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   History, Users, Award, Heart, ShieldCheck,
   Leaf, Quote, Star, CheckCircle2, Target,
-  Twitter, Facebook, Linkedin, Calendar, Stethoscope, FlaskConical, ClipboardList, Settings2
+  Calendar,
 } from 'lucide-react';
-import { Link, useNavigate } from 'react-router-dom';
-import { useGSAP } from '../hooks/useGSAP';
-import { useAuth } from '../context/AuthContext';
-import AuthModal from '../components/AuthModal';
+import { useNavigate } from 'react-router-dom';
+import PageHeader from '../components/PageHeader';
+import AnswerBox from '../components/AnswerBox';
 
-/* ─── Icon map keyed to member index ────────────────────────────── */
-const memberIcons = [Leaf, FlaskConical, Stethoscope, Settings2];
-const memberGradients = [
-  'from-emerald-600 to-emerald-800',
-  'from-teal-600 to-teal-800',
-  'from-cyan-600 to-cyan-800',
-  'from-violet-600 to-violet-800',
-];
-const memberAccents = [
-  'bg-emerald-50 text-emerald-700 border-emerald-100',
-  'bg-teal-50 text-teal-700 border-teal-100',
-  'bg-cyan-50 text-cyan-700 border-cyan-100',
-  'bg-violet-50 text-violet-700 border-violet-100',
-];
+/* ─── Per-member assets, keyed to member index ──────────────────── */
 const memberInitials = ['RS', 'LS', 'MS', 'TS'];
 const memberPhotos = [
   '/images/doctors/Rajendra_singh.webp',
@@ -32,127 +19,84 @@ const memberPhotos = [
   '/images/doctors/clinic_manager.webp',
 ];
 
-/* ─── Team Card ──────────────────────────────────────────────────── */
+/* ─── Team Card (green band, same pattern as FounderBand) ───────── */
 const TeamCard = ({ member, index }) => {
   const { t } = useTranslation();
-  const IconComp = memberIcons[index];
-  const gradient = memberGradients[index];
-  const accent = memberAccents[index];
   const initials = memberInitials[index];
   const photo = memberPhotos[index];
 
   return (
-    <div
-      className="team-card-anim bg-white rounded-[2rem] shadow-lg border border-slate-100 overflow-hidden hover:shadow-2xl transition-all duration-500 hover:-translate-y-1"
-      style={{ opacity: 0 }}
-    >
-      {/* Header strip */}
-      <div className={`bg-gradient-to-br ${gradient} p-7 relative overflow-hidden`}>
-        <div className="absolute top-0 right-0 w-28 h-28 bg-white/10 rounded-full -translate-y-1/2 translate-x-1/2" />
-        <div className="absolute bottom-0 left-0 w-16 h-16 bg-white/5 rounded-full translate-y-1/2 -translate-x-1/2" />
-
-        <div className="flex items-center gap-5 relative z-10">
-          {/* Photo or Initials */}
-          <div className="w-20 h-20 rounded-2xl overflow-hidden border-4 border-white/30 shadow-xl shrink-0 bg-white/20 flex items-center justify-center">
-            {index === 0 ? (
-              <img
-                src={photo}
-                alt={member.name}
-                className="w-full h-full object-cover"
-                onError={e => {
-                  e.target.style.display = 'none';
-                  e.target.parentElement.innerHTML = `<div class="w-full h-full flex items-center justify-center text-white font-bold text-xl">${initials}</div>`;
-                }}
-              />
-            ) : (
-              <span className="text-white font-bold text-xl">{initials}</span>
-            )}
-          </div>
-
-          {/* Name & role */}
-          <div className="min-w-0">
-            <span className="inline-block bg-white/20 border border-white/30 text-white text-[10px] font-bold uppercase tracking-widest px-3 py-0.5 rounded-full mb-1.5">
-              {member.tag}
-            </span>
-            <h3 className="text-white font-bold text-lg leading-tight">{member.name}</h3>
-            <p className="text-white/70 text-sm">{member.role}</p>
-          </div>
-
-          {/* Exp badge */}
-          <div className="ml-auto shrink-0 bg-white/20 border border-white/30 rounded-xl px-3 py-2 text-center hidden sm:block">
-            <p className="text-white font-black text-base leading-none">{member.exp}</p>
-            <p className="text-white/60 text-[10px] uppercase tracking-wider mt-0.5">
-              {t('aboutPage.team.expLabel')}
-            </p>
-          </div>
-        </div>
+    <article className="d2-band p-4 md:p-8 xl:p-10 grid grid-cols-[112px_minmax(0,1fr)] gap-x-4 gap-y-4 md:gap-x-10 md:gap-y-5 md:grid-cols-[auto_minmax(0,1fr)]">
+      {/* Photo or initials */}
+      <div className="w-[112px] h-[140px] md:w-[260px] md:h-[325px] xl:w-[300px] xl:h-[375px] md:row-span-3 rounded-xl md:rounded-2xl overflow-hidden border-[3px] md:border-4 border-haldi shadow-lg shrink-0 bg-emerald-800 flex items-center justify-center">
+        {photo ? (
+          <img
+            src={photo}
+            alt={member.name}
+            loading="lazy"
+            width="300"
+            height="375"
+            className="w-full h-full object-cover object-top"
+            onError={e => {
+              e.target.style.display = 'none';
+              const fallback = document.createElement('div');
+              fallback.className = 'w-full h-full flex items-center justify-center text-white font-bold text-2xl';
+              fallback.textContent = initials; // text, never HTML
+              e.target.parentElement.replaceChildren(fallback);
+            }}
+          />
+        ) : (
+          <span className="text-white font-bold text-2xl">{initials}</span>
+        )}
       </div>
 
-      {/* Body */}
-      <div className="p-7 grid md:grid-cols-5 gap-6">
-        {/* Bio — wider column */}
-        <div className="md:col-span-3 flex flex-col gap-4">
-          <p className="text-slate-500 text-sm leading-relaxed">{member.bio}</p>
+      {/* Name, role, bio, quote */}
+      <div className="flex flex-col gap-1.5 md:gap-3 min-w-0 self-center md:self-auto">
+        <span className="self-start bg-haldi text-ink text-xs md:text-sm font-bold px-2.5 py-0.5 md:px-3 md:py-1 rounded-md">
+          {member.tag}
+        </span>
+        <h3 className="font-display text-[1.45rem] md:text-[2.1rem] leading-tight">{member.name}</h3>
+        <p className="text-emerald-100 text-sm md:text-lg">
+          {member.role} · <span className="font-bold text-white">{member.exp}</span>{' '}
+          <span className="text-emerald-100/80 text-sm md:text-base">{t('aboutPage.team.expLabel')}</span>
+        </p>
+      </div>
 
-          {/* Quote */}
-          <div className="bg-slate-50 border-l-4 border-emerald-400 rounded-r-xl p-4 mt-auto">
-            <Quote size={18} className="text-emerald-400 mb-1" />
-            <p className="text-slate-600 text-sm italic leading-snug">"{member.quote}"</p>
-          </div>
-        </div>
+      {/* Bio + quote: full width under the photo on phones, beside it on larger screens */}
+      <div className="col-span-2 md:col-span-1 md:col-start-2 flex flex-col gap-2 md:gap-3 min-w-0">
+        <p className="text-white/90 text-[15px] md:text-lg leading-relaxed max-w-[70ch]">{member.bio}</p>
+        <p className="text-white text-[15px] md:text-xl font-medium flex gap-2">
+          <Quote size={20} className="text-haldi shrink-0 mt-1" aria-hidden="true" />
+          <span>"{member.quote}"</span>
+        </p>
+      </div>
 
-        {/* Specialties + Social — narrower column */}
-        <div className="md:col-span-2 flex flex-col gap-4">
-          <div>
-            <p className="text-[11px] font-bold uppercase tracking-widest text-slate-400 mb-2">
-              {t('aboutPage.team.specialtiesLabel')}
-            </p>
-            <div className="flex flex-wrap gap-1.5">
-              {member.specialties.map((s, si) => (
-                <span key={si} className={`text-[11px] font-semibold px-2.5 py-1 rounded-full border ${accent}`}>
-                  {s}
-                </span>
-              ))}
-            </div>
-          </div>
-
-          <div className="mt-auto flex items-center gap-2">
-            {[Twitter, Facebook, Linkedin].map((Icon, i) => (
-              <button
-                key={i}
-                className="w-8 h-8 rounded-full bg-slate-50 border border-slate-200 flex items-center justify-center text-slate-400 hover:bg-emerald-600 hover:text-white hover:border-transparent transition-all"
-                aria-label={`Social link ${i + 1}`}
-              >
-                <Icon size={13} />
-              </button>
+      {/* Specialties */}
+      <div className="col-span-2 md:col-span-1 md:col-start-2 flex flex-col gap-5">
+        <div>
+          <p className="text-sm font-bold uppercase tracking-wider text-emerald-100 mb-2.5">
+            {t('aboutPage.team.specialtiesLabel')}
+          </p>
+          <ul className="flex flex-wrap gap-2">
+            {member.specialties.map((s, si) => (
+              <li key={si} className="bg-paper text-ink text-xs md:text-sm font-semibold px-2.5 py-1 md:px-3 md:py-1.5 rounded-md">
+                {s}
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
       </div>
-    </div>
+    </article>
   );
 };
 
 /* ─── Page ───────────────────────────────────────────────────────── */
 const AboutUs = () => {
-  const { t, i18n } = useTranslation();
-  const heroRef      = useRef(null);
-  const heroTextRef  = useRef(null);
-  const storyRef     = useRef(null);
-  const missionRef   = useRef(null);
-  const teamRef      = useRef(null);
-  const timelineRef  = useRef(null);
-  const standoutRef  = useRef(null);
-  const navigate     = useNavigate();
-  const { user }     = useAuth();
-  const [authOpen, setAuthOpen] = React.useState(false);
+  const { t } = useTranslation();
+  const navigate = useNavigate();
 
   const handleBookClick = () => {
-    if (!user) {
-      setAuthOpen(true);
-    } else {
-      navigate('/appointment');
-    }
+    navigate('/appointment');
   };
 
   // Pull translated arrays
@@ -161,215 +105,133 @@ const AboutUs = () => {
   const missionItems  = t('aboutPage.mission.items',  { returnObjects: true });
   const standoutItems = t('aboutPage.standout.items', { returnObjects: true });
 
-  /* Hero orbs + text */
-  useGSAP((gsap) => {
-    const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
-    tl.fromTo('.about-orb-1', { scale: 0, opacity: 0 }, { scale: 1, opacity: 0.2, duration: 1.4, ease: 'elastic.out(1,0.5)' })
-      .fromTo('.about-orb-2', { scale: 0, opacity: 0 }, { scale: 1, opacity: 0.15, duration: 1.4, ease: 'elastic.out(1,0.5)' }, '-=1.1')
-      .fromTo(heroTextRef.current?.children || [], { y: 50, opacity: 0 }, { y: 0, opacity: 1, stagger: 0.2, duration: 0.8 }, '-=0.8');
-  }, []);
-
-  /* Story slide-in */
-  useGSAP((gsap) => {
-    if (!storyRef.current) return;
-    gsap.fromTo(storyRef.current, { x: -80, opacity: 0 }, { x: 0, opacity: 1, duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: storyRef.current, start: 'top 78%' } });
-  }, []);
-
-  /* Mission zoom */
-  useGSAP((gsap) => {
-    if (!missionRef.current) return;
-    gsap.fromTo(missionRef.current, { scale: 0.8, opacity: 0, rotateX: 15 }, { scale: 1, opacity: 1, rotateX: 0, duration: 1, ease: 'back.out(1.5)', scrollTrigger: { trigger: missionRef.current, start: 'top 78%' } });
-    const items = missionRef.current.querySelectorAll('.mission-item');
-    gsap.fromTo(items, { x: 30, opacity: 0 }, { x: 0, opacity: 1, stagger: 0.12, duration: 0.5, ease: 'power2.out', scrollTrigger: { trigger: missionRef.current, start: 'top 72%' }, delay: 0.3 });
-  }, []);
-
-  /* Team cards stagger */
-  useGSAP((gsap) => {
-    if (!teamRef.current) return;
-    const cards = teamRef.current.querySelectorAll('.team-card-anim');
-    cards.forEach((card, i) => {
-      gsap.fromTo(card,
-        { y: 60, opacity: 0, scale: 0.96 },
-        { y: 0, opacity: 1, scale: 1, duration: 0.7, ease: 'power3.out', scrollTrigger: { trigger: card, start: 'top 92%' }, delay: i * 0.1 }
-      );
-    });
-  }, []);
-
-  /* Timeline milestones */
-  useGSAP((gsap) => {
-    if (!timelineRef.current) return;
-    const milestones = timelineRef.current.querySelectorAll('.milestone-card');
-    milestones.forEach((m, i) => {
-      gsap.fromTo(m, { y: 60, opacity: 0, scale: 0.9 }, { y: 0, opacity: 1, scale: 1, duration: 0.7, ease: 'power3.out', scrollTrigger: { trigger: m, start: 'top 82%' }, delay: i * 0.1 });
-    });
-  }, []);
-
-  /* Stand-out features */
-  useGSAP((gsap) => {
-    if (!standoutRef.current) return;
-    const features = standoutRef.current.querySelectorAll('.feature-item');
-    gsap.fromTo(features, { scale: 0.7, opacity: 0, y: 20 }, { scale: 1, opacity: 1, y: 0, stagger: 0.08, duration: 0.5, ease: 'back.out(1.6)', scrollTrigger: { trigger: standoutRef.current, start: 'top 78%' } });
-  }, []);
-
   const standoutIcons = [Heart, Star, Users, ShieldCheck, Award, Leaf];
 
   return (
-    <div className="min-h-screen bg-[#F1F5F2] font-sans text-slate-900 overflow-x-hidden">
+    <div className="bg-paper text-ink min-h-screen overflow-x-hidden">
 
-      {/* ── Hero ─────────────────────────────────────────── */}
-      <header ref={heroRef} className="relative pt-32 pb-24 bg-emerald-900 text-white overflow-hidden" aria-label={t('aboutPage.hero.title')}>
-        <div className="absolute inset-0 pointer-events-none">
-          <div className="about-orb-1 absolute top-0 left-0 w-96 h-96 bg-emerald-400 rounded-full blur-[120px] -translate-x-1/2 -translate-y-1/2" />
-          <div className="about-orb-2 absolute bottom-0 right-0 w-96 h-96 bg-emerald-300 rounded-full blur-[120px] translate-x-1/2 translate-y-1/2" />
-        </div>
-        <div ref={heroTextRef} className="max-w-7xl mx-auto px-4 relative z-10 text-center">
-          <span className="inline-block px-4 py-1.5 rounded-full bg-emerald-800/60 border border-emerald-600 text-emerald-200 text-sm font-semibold mb-6 opacity-0">
-            {t('aboutPage.hero.badge')}
-          </span>
-          <h1 className="text-5xl md:text-7xl font-serif font-bold mb-6 tracking-tight opacity-0">
-            {t('aboutPage.hero.title')}
-          </h1>
-          <p className="text-emerald-100/80 max-w-3xl mx-auto text-xl leading-relaxed font-light opacity-0">
-            {t('aboutPage.hero.subtitle')}
-          </p>
-        </div>
-      </header>
+      {/* ── Page header ──────────────────────────────────── */}
+      <PageHeader
+        badge={t('aboutPage.hero.badge')}
+        title={t('aboutPage.hero.title')}
+        subtitle={t('aboutPage.hero.subtitle')}
+      />
+      <AnswerBox prefix="aboutPage" />
 
-      {/* ── Origin Story ─────────────────────────────────── */}
-      <section className="py-24 max-w-6xl mx-auto px-4">
-        <div className="grid lg:grid-cols-2 gap-16 items-center">
-          <div ref={storyRef} style={{ opacity: 0 }}>
-            <div className="flex items-center gap-3 text-emerald-700 font-bold mb-4">
-              <History size={24} />
-              <span className="uppercase tracking-widest text-sm">{t('aboutPage.story.label')}</span>
-            </div>
-            <h2 className="text-4xl font-serif font-bold text-emerald-900 mb-6">
-              {t('aboutPage.story.heading')}
-            </h2>
-            <div className="space-y-6 text-lg text-slate-600 leading-relaxed">
+      {/* ── Origin Story + Mission ───────────────────────── */}
+      <section className="d2-x d2-section">
+        <div className="grid lg:grid-cols-2 gap-6 md:gap-10 lg:gap-14 items-start">
+          <div className="flex flex-col gap-5">
+            <p className="d2-kicker flex items-center gap-2">
+              <History size={20} aria-hidden="true" />
+              {t('aboutPage.story.label')}
+            </p>
+            <h2 className="d2-h2">{t('aboutPage.story.heading')}</h2>
+            <div className="flex flex-col gap-5 d2-lead">
               <p dangerouslySetInnerHTML={{ __html: t('aboutPage.story.para1') }} />
               <p>{t('aboutPage.story.para2')}</p>
-              <div className="bg-emerald-50 border-l-4 border-emerald-500 p-6 rounded-r-2xl italic">
-                <Quote className="text-emerald-400 mb-2" size={32} />
+            </div>
+            <blockquote className="bg-haldi-light border-2 border-ink rounded-xl p-5 md:p-6 flex gap-3">
+              <Quote className="text-ink shrink-0" size={28} aria-hidden="true" />
+              <p className="text-ink text-lg md:text-2xl font-medium leading-snug">
                 "{t('aboutPage.story.founderQuote')}"
-              </div>
-            </div>
+              </p>
+            </blockquote>
           </div>
 
-          <div ref={missionRef} className="bg-white p-8 rounded-[3rem] shadow-2xl border border-emerald-100" style={{ opacity: 0, perspective: '800px' }}>
-            <h3 className="text-2xl font-bold text-emerald-900 mb-4 flex items-center gap-2">
-              <Target className="text-emerald-600" /> {t('aboutPage.mission.heading')}
+          <div className="d2-card p-6 md:p-8">
+            <h3 className="text-2xl font-bold text-ink mb-3 flex items-center gap-2">
+              <Target className="text-emerald-700 shrink-0" aria-hidden="true" /> {t('aboutPage.mission.heading')}
             </h3>
-            <p className="text-slate-600 mb-6">{t('aboutPage.mission.subtext')}</p>
-            <div className="space-y-3">
+            <p className="d2-muted text-base md:text-lg mb-3 md:mb-5">{t('aboutPage.mission.subtext')}</p>
+            <ul className="border-t-2 border-ink">
               {Array.isArray(missionItems) && missionItems.map((item, i) => (
-                <div key={i} className="mission-item flex items-center gap-3 bg-[#ECFAE5] p-4 rounded-2xl border border-emerald-100 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 cursor-default" style={{ opacity: 0 }}>
-                  <CheckCircle2 className="text-emerald-600 shrink-0" size={20} />
-                  <span className="font-semibold text-emerald-900">{item}</span>
-                </div>
+                <li key={i} className="flex items-center gap-3 py-2.5 md:py-3.5 border-b border-ink/15 last:border-b-0">
+                  <CheckCircle2 className="text-emerald-700 shrink-0" size={22} aria-hidden="true" />
+                  <span className="font-bold text-ink text-base md:text-lg">{item}</span>
+                </li>
               ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      {/* ── Our Founder ──────────────────────────────────── */}
+      <section className="border-t-2 border-ink d2-x d2-section">
+        <div className="flex flex-col gap-2 mb-7 max-w-3xl">
+          <h2 className="d2-h2">{t('aboutPage.team.heading')}</h2>
+          <p className="d2-lead">{t('aboutPage.team.subtext')}</p>
+        </div>
+
+        <div className="flex flex-col gap-6">
+          {Array.isArray(teamMembers) && teamMembers.slice(0, 1).map((member, i) => (
+            <TeamCard key={i} member={member} index={i} />
+          ))}
+        </div>
+      </section>
+
+      {/* ── Timeline + clinic photo ──────────────────────── */}
+      <section className="border-t-2 border-ink d2-x d2-section">
+        <div className="grid lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] gap-6 md:gap-10 lg:gap-14 items-start">
+          <div>
+            <div className="flex flex-col gap-2 mb-8">
+              <h2 className="d2-h2">{t('aboutPage.timeline.heading')}</h2>
+              <p className="d2-kicker">{t('aboutPage.timeline.subtext')}</p>
             </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ── Our Team ─────────────────────────────────────── */}
-      <section className="py-24 bg-white">
-        <div className="max-w-6xl mx-auto px-4">
-
-          {/* Section heading */}
-          <div className="text-center mb-16">
-            <h2 className="text-4xl md:text-5xl font-serif font-bold text-emerald-900 mb-4">
-              {t('aboutPage.team.heading')}
-            </h2>
-            <div className="h-1.5 w-24 bg-emerald-600 mx-auto rounded-full mb-5" />
-            <p className="text-slate-500 max-w-2xl mx-auto text-base">
-              {t('aboutPage.team.subtext')}
-            </p>
+            <ol className="border-l-2 border-ink">
+              {Array.isArray(timelineItems) && timelineItems.map((m, i) => (
+                <li key={i} className="relative pl-5 md:pl-8 pb-5 md:pb-8 last:pb-0">
+                  <span className="absolute -left-[7px] top-2 md:top-3 w-3 h-3 bg-ink rounded-sm" aria-hidden="true" />
+                  <span className="font-display text-emerald-700 text-2xl md:text-5xl leading-none block mb-1 md:mb-2">{m.year}</span>
+                  <h3 className="text-lg md:text-2xl font-bold text-ink mb-0.5 md:mb-1">{m.title}</h3>
+                  <p className="d2-muted text-sm md:text-lg leading-relaxed">{m.desc}</p>
+                </li>
+              ))}
+            </ol>
           </div>
 
-          {/* Cards */}
-          <div ref={teamRef} className="flex flex-col gap-8">
-            {Array.isArray(teamMembers) && teamMembers.map((member, i) => (
-              <TeamCard key={i} member={member} index={i} />
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── Timeline ─────────────────────────────────────── */}
-      <section
-        className="py-24 relative overflow-hidden"
-        style={{
-          backgroundImage: `url('https://images.unsplash.com/photo-1505765050516-f72dcac9c60e?w=1600&q=80')`,
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-          backgroundAttachment: 'fixed',
-        }}
-      >
-        <div className="absolute inset-0 bg-[#e8f5e1]/90" />
-        <div ref={timelineRef} className="max-w-5xl mx-auto px-4 relative z-10">
-          <div className="text-center mb-16">
-            <h2 className="text-4xl font-serif font-bold text-emerald-900 mb-4">
-              {t('aboutPage.timeline.heading')}
-            </h2>
-            <p className="text-emerald-700 font-medium">{t('aboutPage.timeline.subtext')}</p>
-          </div>
-          <div className="space-y-12 relative before:content-[''] before:absolute before:left-0 md:before:left-1/2 before:w-1 before:h-full before:bg-emerald-200 before:-translate-x-1/2">
-            {Array.isArray(timelineItems) && timelineItems.map((m, i) => (
-              <div
-                key={i}
-                className={`milestone-card relative flex flex-col md:flex-row items-center gap-8 ${i % 2 === 0 ? 'md:flex-row-reverse' : ''}`}
-                style={{ opacity: 0 }}
-              >
-                <div className="absolute left-0 md:left-1/2 w-8 h-8 bg-emerald-600 rounded-full border-4 border-white shadow-lg -translate-x-1/2 z-10" />
-                <div className="w-full md:w-1/2">
-                  <div className="bg-white p-8 rounded-3xl shadow-xl border border-emerald-50">
-                    <span className="text-emerald-600 font-black text-3xl mb-2 block opacity-30">{m.year}</span>
-                    <h4 className="text-2xl font-bold text-emerald-900 mb-2">{m.title}</h4>
-                    <p className="text-slate-600">{m.desc}</p>
-                  </div>
-                </div>
-                <div className="hidden md:block w-1/2" />
-              </div>
-            ))}
+          <div className="bg-haldi rounded-2xl p-3 md:p-3.5 rotate-[1.5deg] h-[170px] sm:h-[380px] lg:h-[520px] lg:sticky lg:top-28">
+            <img
+              src="/images/about-bg.webp"
+              alt=""
+              loading="lazy"
+              className="w-full h-full object-cover rounded-[10px] -rotate-[1.5deg]"
+            />
           </div>
         </div>
       </section>
 
       {/* ── Stand Out ─────────────────────────────────────── */}
-      <section className="py-24 bg-emerald-900 text-white text-center">
-        <div ref={standoutRef} className="max-w-4xl mx-auto px-4">
-          <h2 className="text-4xl font-serif font-bold mb-12">
-            {t('aboutPage.standout.heading')}
-          </h2>
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {Array.isArray(standoutItems) && standoutItems.map((text, i) => {
-              const Icon = standoutIcons[i];
-              return (
-                <div key={i} className="feature-item flex items-center gap-4 bg-emerald-800/50 p-6 rounded-2xl border border-emerald-700 hover:bg-emerald-800 transition-colors" style={{ opacity: 0 }}>
-                  <Icon className="text-emerald-400 shrink-0" size={28} />
-                  <span className="font-bold text-left">{text}</span>
-                </div>
-              );
-            })}
-          </div>
-          <div className="mt-14">
-            <button
-              onClick={handleBookClick}
-              className="inline-flex items-center gap-2 bg-white text-emerald-900 font-bold px-8 py-4 rounded-full hover:bg-emerald-50 transition-colors shadow-lg"
-              aria-label={t('aboutPage.standout.bookButton')}
-            >
-              <Calendar size={18} /> {t('aboutPage.standout.bookButton')}
-            </button>
-          </div>
-          <p className="mt-10 text-emerald-200/60 italic text-lg font-serif">
+      <section className="border-t-2 border-ink d2-x d2-section">
+        <h2 className="d2-h2 mb-4 md:mb-8">{t('aboutPage.standout.heading')}</h2>
+        <ul className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 md:gap-4">
+          {Array.isArray(standoutItems) && standoutItems.map((text, i) => {
+            const Icon = standoutIcons[i] || Leaf;
+            return (
+              <li key={i} className="d2-card flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-4 p-3 md:p-5">
+                <span className="w-9 h-9 md:w-11 md:h-11 rounded-lg bg-emerald-700 text-white flex items-center justify-center shrink-0" aria-hidden="true">
+                  <Icon size={20} />
+                </span>
+                <span className="font-bold text-ink text-sm md:text-lg leading-snug">{text}</span>
+              </li>
+            );
+          })}
+        </ul>
+
+        <div className="mt-10 flex flex-col gap-6">
+          <button
+            type="button"
+            onClick={handleBookClick}
+            className="d2-btn-dark md:text-lg w-full sm:w-auto sm:self-start focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-haldi"
+            aria-label={t('aboutPage.standout.bookButton')}
+          >
+            <Calendar size={20} aria-hidden="true" /> {t('aboutPage.standout.bookButton')}
+          </button>
+          <p className="font-display text-ink text-2xl md:text-3xl leading-snug max-w-3xl">
             {t('aboutPage.standout.closingQuote')}
           </p>
         </div>
       </section>
-
-      <AuthModal isOpen={authOpen} onClose={() => setAuthOpen(false)} />
     </div>
   );
 };

@@ -1,25 +1,30 @@
 // src/components/AuthModal.jsx
 // Fully i18n-enabled. All UI strings use t() from react-i18next.
 // Now includes: Login · Sign Up · Forgot Password (inline view)
+// Theme D2: paper panel, 2px ink border, ink-underlined tabs, d2 inputs/buttons.
 
-import React, { useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import {
   X, Mail, Lock, User, Phone, Eye, EyeOff,
   CheckCircle, Leaf, AlertCircle, ArrowLeft, KeyRound,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTranslation } from 'react-i18next';
+import { isValidIndianMobile } from '../lib/validation';
 
 // ─── Reusable input ──────────────────────────────────────────────────────────
 const InputField = ({
   icon: Icon, label, type = 'text', value, onChange,
   onBlur, placeholder, error, rightEl, maxLength, inputMode,
-}) => (
+}) => {
+  const id = useId();
+  return (
   <div>
-    <label className="block text-xs font-semibold text-slate-600 mb-1">{label}</label>
+    <label htmlFor={id} className="d2-label">{label}</label>
     <div className="relative">
-      <Icon className="absolute left-3 top-1/2 -translate-y-1/2 text-emerald-500" size={15} />
+      <Icon className="absolute left-3.5 top-1/2 -translate-y-1/2 text-emerald-700 pointer-events-none" size={17} aria-hidden="true" />
       <input
+        id={id}
         type={type}
         value={value}
         onChange={onChange}
@@ -27,43 +32,63 @@ const InputField = ({
         placeholder={placeholder}
         maxLength={maxLength}
         inputMode={inputMode}
-        className={`w-full pl-9 ${rightEl ? 'pr-10' : 'pr-4'} py-2.5 border rounded-xl text-sm outline-none
-          focus:ring-2 transition-all
-          ${error
-            ? 'border-red-400 bg-red-50 focus:ring-red-300'
-            : 'border-slate-200 focus:ring-emerald-400'}`}
+        aria-invalid={error ? true : undefined}
+        className={`d2-input !pl-10 ${rightEl ? '!pr-12' : ''} ${error ? '!border-red-600 !bg-red-50 focus:!ring-red-200' : ''}`}
       />
       {rightEl && (
-        <div className="absolute right-3 top-1/2 -translate-y-1/2">{rightEl}</div>
+        <div className="absolute right-0.5 top-1/2 -translate-y-1/2">{rightEl}</div>
       )}
     </div>
     {error && (
-      <p className="text-red-500 text-xs mt-1 flex items-center gap-1">
-        <AlertCircle size={10} />{error}
+      <p className="text-red-700 text-sm font-semibold mt-1 flex items-center gap-1" role="alert">
+        <AlertCircle size={14} aria-hidden="true" />{error}
       </p>
     )}
   </div>
-);
+  );
+};
 
 // ─── View enum ───────────────────────────────────────────────────────────────
 const VIEW = { LOGIN: 'login', SIGNUP: 'signup', FORGOT: 'forgot', FORGOT_SENT: 'forgot_sent' };
 
 // ─── Main component ──────────────────────────────────────────────────────────
-const AuthModal = ({ isOpen, onClose }) => {
+// initialView: "login" (default) or "signup". Remount (key) to change it while open.
+const AuthModal = ({ isOpen, onClose, initialView = 'login' }) => {
+  const startView = initialView === 'signup' ? VIEW.SIGNUP : VIEW.LOGIN;
   const { t } = useTranslation();
   const { signIn, signUp, sendPasswordReset } = useAuth();
 
-  const [view, setView]           = useState(VIEW.LOGIN);
+  const [view, setView]           = useState(startView);
   const [showPass, setShowPass]   = useState(false);
   const [showConfirmPass, setShowConfirmPass] = useState(false);
   const [loading, setLoading]     = useState(false);
   const [serverError, setServerError] = useState('');
+  const [notice, setNotice]           = useState('');
+
+  // Supabase returns English technical messages; show something a patient understands.
+  const friendlyAuthError = (error) => {
+    const m = String(error?.message || '').toLowerCase();
+    if (m.includes('invalid login credentials')) return t('authExtra.invalidCredentials');
+    if (m.includes('already registered') || m.includes('already exists')) return t('authExtra.alreadyRegistered');
+    if (m.includes('email not confirmed')) return t('auth.validation.emailConfirmRequired');
+    console.error('[auth]', error?.message);
+    return t('authExtra.generic');
+  };
   const [form, setForm]           = useState({
     name: '', email: '', phone: '',
     password: '', confirmPassword: '',
     resetEmail: '',
   });
   const [errors, setErrors]       = useState({});
+  const closeBtnRef = useRef(null);
+
+  // Escape closes the modal (goes through the close button so state is reset the same way)
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const onKey = (e) => { if (e.key === 'Escape') closeBtnRef.current?.click(); };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
@@ -76,7 +101,7 @@ const AuthModal = ({ isOpen, onClose }) => {
         return '';
       case 'phone':
         if (!value.trim()) return t('auth.validation.phoneRequired');
-        if (!/^[6-9]\d{9}$/.test(value.replace(/[\s\-+]/g, '')))
+        if (!isValidIndianMobile(value))
           return t('auth.validation.phoneInvalid');
         return '';
       case 'email':
@@ -154,26 +179,35 @@ const AuthModal = ({ isOpen, onClose }) => {
     if (view === VIEW.LOGIN) {
       const { data, error } = await signIn({ email: form.email, password: form.password });
       setLoading(false);
-      if (error) { setServerError(error.message); return; }
+      if (error) { setServerError(friendlyAuthError(error)); return; }
       if (!data?.session) {
         setServerError(t('auth.validation.emailConfirmRequired'));
         return;
       }
+      setNotice('');
       onClose();
     } else {
-      const { error } = await signUp({
+      const { data, error } = await signUp({
         email: form.email, password: form.password,
         name: form.name, phone: form.phone,
       });
       setLoading(false);
-      if (error) { setServerError(error.message); return; }
+      if (error) { setServerError(friendlyAuthError(error)); return; }
+      if (!data?.session) {
+        // Email confirmation is switched on in Supabase: the account exists but isn't logged in yet.
+        setView(VIEW.LOGIN);
+        setForm(f => ({ ...f, password: '', confirmPassword: '' }));
+        setNotice(t('authExtra.confirmEmailSent'));
+        return;
+      }
       onClose();
     }
   };
 
   const handleClose = () => {
-    setView(VIEW.LOGIN);
+    setView(startView);
     setServerError('');
+    setNotice('');
     setForm({ name: '', email: '', phone: '', password: '', confirmPassword: '', resetEmail: '' });
     setErrors({});
     setShowPass(false);
@@ -193,10 +227,16 @@ const AuthModal = ({ isOpen, onClose }) => {
   // ── Password strength (signup) ──────────────────────────────────────────
   const strength      = form.password.length === 0 ? 0 : form.password.length < 6 ? 1 : form.password.length < 10 ? 2 : 3;
   const strengthLabel = ['', t('auth.passwordStrength.weak'), t('auth.passwordStrength.fair'), t('auth.passwordStrength.strong')][strength];
-  const strengthColor = ['', 'bg-red-400', 'bg-amber-400', 'bg-emerald-500'][strength];
+  const strengthColor = ['', 'bg-red-600', 'bg-haldi', 'bg-emerald-700'][strength];
   const eyeBtn = (show, setShow) => (
-    <button type="button" onClick={() => setShow(!show)} className="text-slate-400 hover:text-slate-600">
-      {show ? <EyeOff size={14} /> : <Eye size={14} />}
+    <button
+      type="button"
+      onClick={() => setShow(!show)}
+      aria-label={t('auth.password')}
+      aria-pressed={show}
+      className="w-11 h-11 flex items-center justify-center rounded-md text-[#5C564B] hover:text-ink"
+    >
+      {show ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
     </button>
   );
 
@@ -218,81 +258,91 @@ const AuthModal = ({ isOpen, onClose }) => {
   // ── Render ───────────────────────────────────────────────────────────────
   return (
     <div
-      className="fixed inset-0 z-[999] flex items-center justify-center bg-black/40 backdrop-blur-sm px-4"
+      className="fixed inset-0 z-[999] flex items-center justify-center bg-ink/60 px-3 sm:px-4 py-4"
       onClick={(e) => e.target === e.currentTarget && handleClose()}
     >
-      <div className="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden relative">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="auth-modal-title"
+        className="bg-paper w-full max-w-md max-h-full overflow-y-auto rounded-2xl border-2 border-ink relative text-ink"
+      >
 
         {/* ── Header ───────────────────────────────────────────────── */}
-        <div className="bg-gradient-to-br from-emerald-800 to-emerald-900 px-7 pt-7 pb-5 text-white relative">
+        <div className="px-5 sm:px-7 pt-6 border-b-2 border-ink relative">
           <button
+            ref={closeBtnRef}
             onClick={handleClose}
             aria-label={t('auth.close')}
-            className="absolute top-4 right-4 text-white/60 hover:text-white transition-colors"
+            className="absolute top-3 right-3 w-11 h-11 flex items-center justify-center rounded-lg border-2 border-ink text-ink hover:bg-haldi-light transition-colors"
           >
-            <X size={18} />
+            <X size={20} aria-hidden="true" />
           </button>
 
-          <div className="flex items-center gap-3 mb-3">
-            <div className="bg-emerald-700/60 p-2.5 rounded-xl">
+          <div className="flex items-center gap-3 mb-4 pr-12">
+            <div className="w-11 h-11 rounded-lg bg-emerald-700 text-white flex items-center justify-center shrink-0">
               {view === VIEW.FORGOT || view === VIEW.FORGOT_SENT
-                ? <KeyRound size={20} className="text-emerald-300" />
-                : <Leaf size={20} className="text-emerald-300" />
+                ? <KeyRound size={20} aria-hidden="true" />
+                : <Leaf size={20} aria-hidden="true" />
               }
             </div>
-            <div>
-              <h2 className="text-lg font-bold">{headerTitle}</h2>
-              <p className="text-emerald-300/80 text-xs">{headerSubtitle}</p>
+            <div className="min-w-0">
+              <h2 id="auth-modal-title" className="text-2xl leading-tight text-ink">{headerTitle}</h2>
+              <p className="d2-muted text-sm">{headerSubtitle}</p>
             </div>
           </div>
 
           {/* Login / Signup tabs — hidden on forgot views */}
-          {view !== VIEW.FORGOT && view !== VIEW.FORGOT_SENT && (
-            <div className="flex bg-emerald-900/50 rounded-xl p-1 gap-1 mt-1">
+          {view !== VIEW.FORGOT && view !== VIEW.FORGOT_SENT ? (
+            <div className="flex gap-6 -mb-[2px]">
               {[VIEW.LOGIN, VIEW.SIGNUP].map(v => (
                 <button
                   key={v}
+                  type="button"
+                  aria-pressed={view === v}
                   onClick={() => view !== v && switchMode(v)}
-                  className={`flex-1 py-1.5 rounded-lg text-xs font-semibold transition-all
-                    ${view === v ? 'bg-white text-emerald-900 shadow-sm' : 'text-emerald-300 hover:text-white'}`}
+                  className={`min-h-[44px] px-1 text-base font-bold border-b-4 transition-colors
+                    ${view === v ? 'border-ink text-ink' : 'border-transparent text-[#5C564B] hover:text-ink hover:border-ink/30'}`}
                 >
                   {v === VIEW.LOGIN ? t('auth.login') : t('auth.signUp')}
                 </button>
               ))}
             </div>
+          ) : (
+            <div className="pb-2" />
           )}
         </div>
 
         {/* ── Forgot-password sent confirmation ────────────────────── */}
         {view === VIEW.FORGOT_SENT && (
-          <div className="p-8 text-center">
-            <div className="w-16 h-16 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-4">
-              <Mail className="text-emerald-600" size={32} />
+          <div className="px-5 sm:px-7 py-7 text-center">
+            <div className="w-16 h-16 bg-emerald-700 text-white rounded-full flex items-center justify-center mx-auto mb-4">
+              <Mail size={30} aria-hidden="true" />
             </div>
-            <h3 className="text-lg font-bold text-emerald-900 mb-2">
+            <h3 className="text-xl font-bold text-ink mb-2">
               {t('auth.forgotSentTitle', 'Reset Email Sent!')}
             </h3>
-            <p className="text-slate-500 text-sm mb-1">
+            <p className="d2-muted text-base mb-1">
               {t('auth.forgotSentMsg', 'We\'ve sent a password reset link to')}
             </p>
-            <p className="text-emerald-700 font-semibold text-sm mb-6 break-all">
+            <p className="text-emerald-700 font-bold text-base mb-5 break-all">
               {form.resetEmail}
             </p>
-            <p className="text-slate-400 text-xs mb-6">
+            <p className="d2-muted text-sm mb-6">
               {t('auth.forgotSentNote', 'Click the link in that email to choose a new password. The link expires in 1 hour.')}
             </p>
             <button
               onClick={() => switchMode(VIEW.LOGIN)}
-              className="bg-emerald-700 text-white font-bold px-8 py-3 rounded-xl hover:bg-emerald-800 transition-all w-full text-sm"
+              className="d2-btn-dark w-full"
             >
               {t('auth.goToLogin')}
             </button>
-            <p className="text-slate-400 text-xs mt-4">
+            <p className="d2-muted text-sm mt-4">
               {t('auth.forgotNoEmail', 'Didn\'t receive it?')}{' '}
               <button
                 type="button"
                 onClick={() => switchMode(VIEW.FORGOT)}
-                className="text-emerald-600 font-semibold hover:underline"
+                className="min-h-[44px] text-emerald-700 font-bold underline underline-offset-2 hover:text-emerald-900"
               >
                 {t('auth.forgotResend', 'Resend')}
               </button>
@@ -302,18 +352,18 @@ const AuthModal = ({ isOpen, onClose }) => {
 
         {/* ── Forgot-password form ──────────────────────────────────── */}
         {view === VIEW.FORGOT && (
-          <form onSubmit={handleSubmit} className="px-7 py-5 space-y-4">
+          <form onSubmit={handleSubmit} className="px-5 sm:px-7 py-5 space-y-4">
             <button
               type="button"
               onClick={() => switchMode(VIEW.LOGIN)}
-              className="flex items-center gap-1.5 text-xs text-slate-400 hover:text-emerald-700 transition-colors font-medium"
+              className="flex items-center gap-1.5 min-h-[44px] text-sm text-ink hover:text-emerald-800 transition-colors font-bold"
             >
-              <ArrowLeft size={13} />{t('auth.backToLogin', 'Back to Login')}
+              <ArrowLeft size={16} aria-hidden="true" />{t('auth.backToLogin', 'Back to Login')}
             </button>
 
             {serverError && (
-              <div className="bg-red-50 border border-red-200 text-red-600 text-xs rounded-xl px-4 py-3 flex items-start gap-2">
-                <AlertCircle size={14} className="mt-0.5 shrink-0" />
+              <div role="alert" className="bg-red-50 border-2 border-red-700 text-red-800 text-sm font-semibold rounded-lg px-4 py-3 flex items-start gap-2">
+                <AlertCircle size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
                 {serverError}
               </div>
             )}
@@ -332,11 +382,10 @@ const AuthModal = ({ isOpen, onClose }) => {
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-emerald-700 text-white font-bold py-3 rounded-xl hover:bg-emerald-800
-                transition-all shadow-md flex items-center justify-center gap-2 disabled:opacity-70 text-sm mt-1"
+              className="d2-btn-dark w-full mt-1"
             >
               {loading && (
-                <svg className="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24">
+                <svg className="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24" aria-hidden="true">
                   <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                   <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z" />
                 </svg>
@@ -350,17 +399,23 @@ const AuthModal = ({ isOpen, onClose }) => {
 
         {/* ── Login / Signup form ───────────────────────────────────── */}
         {(view === VIEW.LOGIN || view === VIEW.SIGNUP) && (
-          <form onSubmit={handleSubmit} className="px-7 py-5 space-y-3.5">
+          <form onSubmit={handleSubmit} className="px-5 sm:px-7 py-5 space-y-4">
+
+            {notice && (
+              <div role="status" className="bg-emerald-50 border-2 border-emerald-700 text-emerald-900 text-sm font-semibold rounded-lg px-4 py-3">
+                {notice}
+              </div>
+            )}
 
             {serverError && (
-              <div className="bg-red-50 border border-red-200 text-red-600 text-xs rounded-xl px-4 py-3 flex items-start gap-2">
-                <AlertCircle size={14} className="mt-0.5 shrink-0" />
+              <div role="alert" className="bg-red-50 border-2 border-red-700 text-red-800 text-sm font-semibold rounded-lg px-4 py-3 flex items-start gap-2">
+                <AlertCircle size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
                 {serverError}
               </div>
             )}
 
             {view === VIEW.SIGNUP && (
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <InputField
                   icon={User}
                   label={t('auth.fullName')}
@@ -382,7 +437,7 @@ const AuthModal = ({ isOpen, onClose }) => {
                     maxLength={10}
                     inputMode="numeric"
                   />
-                  <p className="text-[10px] text-emerald-700 mt-1 flex items-center gap-1">
+                  <p className="text-sm text-emerald-700 mt-1 flex items-center gap-1">
                     {t('auth.whatsappHint')}
                   </p>
                 </div>
@@ -416,10 +471,10 @@ const AuthModal = ({ isOpen, onClose }) => {
               <div className="flex items-center gap-2">
                 <div className="flex gap-1 flex-1">
                   {[1, 2, 3].map(l => (
-                    <div key={l} className={`h-1.5 flex-1 rounded-full transition-all ${strength >= l ? strengthColor : 'bg-slate-200'}`} />
+                    <div key={l} className={`h-2 flex-1 rounded-full transition-colors ${strength >= l ? strengthColor : 'bg-ink/10'}`} />
                   ))}
                 </div>
-                <span className="text-xs text-slate-400">{strengthLabel}</span>
+                <span className="text-sm font-bold d2-muted">{strengthLabel}</span>
               </div>
             )}
 
@@ -441,7 +496,7 @@ const AuthModal = ({ isOpen, onClose }) => {
                 <button
                   type="button"
                   onClick={() => switchMode(VIEW.FORGOT)}
-                  className="text-xs text-emerald-600 hover:underline font-semibold"
+                  className="min-h-[44px] text-sm text-emerald-700 underline underline-offset-2 hover:text-emerald-900 font-bold"
                 >
                   {t('auth.forgotPassword')}
                 </button>
@@ -451,11 +506,10 @@ const AuthModal = ({ isOpen, onClose }) => {
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-emerald-700 text-white font-bold py-3 rounded-xl hover:bg-emerald-800
-                transition-all shadow-md flex items-center justify-center gap-2 disabled:opacity-70 text-sm mt-1"
+              className="d2-btn-dark w-full mt-1"
             >
               {loading && (
-                <svg className="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24">
+                <svg className="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24" aria-hidden="true">
                   <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                   <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z" />
                 </svg>
@@ -467,12 +521,12 @@ const AuthModal = ({ isOpen, onClose }) => {
                   : t('auth.signupButton')}
             </button>
 
-            <p className="text-center text-slate-400 text-xs pb-1">
+            <p className="text-center d2-muted text-sm pb-1">
               {view === VIEW.LOGIN ? t('auth.noAccount') : t('auth.haveAccount')}{' '}
               <button
                 type="button"
                 onClick={() => switchMode(view === VIEW.LOGIN ? VIEW.SIGNUP : VIEW.LOGIN)}
-                className="font-bold text-emerald-700 hover:underline"
+                className="min-h-[44px] font-bold text-emerald-700 underline underline-offset-2 hover:text-emerald-900"
               >
                 {view === VIEW.LOGIN ? t('auth.signUp') : t('auth.login')}
               </button>

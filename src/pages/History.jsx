@@ -1,41 +1,48 @@
 // src/pages/History.jsx
-// IMPROVED VERSION:
 //  - Real data from Supabase via useMyAppointments() and useOrders()
-//  - Beautiful redesigned UI matching the site's emerald/ayurvedic theme
+//  - Theme D2: PageHeader top, bordered paper cards with a status chip
 //  - Proper cancel appointment (if >12h before) saved to DB
 //  - Cancel order (if Processing) saved to DB
 //  - Search across both tabs
 //  - Stats row at top
 //  - Login gate for unauthenticated users
-//  - Framer Motion animations preserved
+//  - No entrance animations (content is visible immediately on slow phones)
+//  - Third tab: the user's Prakriti Check reports saved in their account (View / Delete)
 
 import React, { useMemo, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import {
-  Search, X, Calendar, Clock, Package, ChevronRight,
-  CheckCircle, XCircle, AlertCircle, Loader2, Plus, Leaf,
+  Search, X, Calendar, Clock, Package,
+  CheckCircle, XCircle, AlertCircle, Loader2, Plus,
   ShoppingBag, ArrowRight, Ban
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 import { useMyAppointments } from '../hooks/useAppointments';
 import { useMyOrders } from '../hooks/useProducts';
 import { supabase } from '../lib/supabase';
+import PageHeader from '../components/PageHeader';
+import AuthModal from '../components/AuthModal';
+import CloudReportList from '../features/prakriti/components/CloudReportList';
+import { useMyCloudReports } from '../features/prakriti/useCloud';
 
-// ── Status configs ────────────────────────────────────────────
+// ── Status configs (D2 chips: solid fills / ink outlines; red only for cancelled) ──
 const apptStatus = {
-  pending:   { label: 'Pending',   bg: 'bg-amber-100',   text: 'text-amber-700',   icon: AlertCircle },
-  confirmed: { label: 'Confirmed', bg: 'bg-blue-100',    text: 'text-blue-700',    icon: CheckCircle },
-  completed: { label: 'Completed', bg: 'bg-emerald-100', text: 'text-emerald-700', icon: CheckCircle },
-  cancelled: { label: 'Cancelled', bg: 'bg-red-100',     text: 'text-red-700',     icon: XCircle },
+  pending:   { label: 'Pending',   chip: 'bg-haldi-light text-ink border-ink',             icon: AlertCircle },
+  confirmed: { label: 'Confirmed', chip: 'bg-white text-emerald-800 border-emerald-700',   icon: CheckCircle },
+  completed: { label: 'Completed', chip: 'bg-emerald-700 text-white border-emerald-700',   icon: CheckCircle },
+  cancelled: { label: 'Cancelled', chip: 'bg-red-50 text-red-700 border-red-700',          icon: XCircle },
 };
 
 const orderStatus = {
-  pending:   { label: 'Pending',   bg: 'bg-amber-100',   text: 'text-amber-700' },
-  processing: { label: 'Processing', bg: 'bg-blue-100',  text: 'text-blue-700' },
-  delivered: { label: 'Delivered', bg: 'bg-emerald-100', text: 'text-emerald-700' },
-  cancelled: { label: 'Cancelled', bg: 'bg-red-100',     text: 'text-red-700' },
+  pending:    { label: 'Pending',    chip: 'bg-haldi-light text-ink border-ink' },
+  processing: { label: 'Processing', chip: 'bg-white text-emerald-800 border-emerald-700' },
+  delivered:  { label: 'Delivered',  chip: 'bg-emerald-700 text-white border-emerald-700' },
+  cancelled:  { label: 'Cancelled',  chip: 'bg-red-50 text-red-700 border-red-700' },
 };
+
+const chipBase = 'inline-flex items-center gap-1.5 text-sm font-bold px-3 py-1 rounded-md border-2 shrink-0';
+const cancelBtn = 'mt-4 inline-flex items-center gap-2 min-h-[44px] text-sm font-bold text-red-700 border-2 border-red-700 px-4 rounded-lg hover:bg-red-50 transition-colors disabled:opacity-50';
 
 // ── Can cancel appointment? (>12h before slot) ────────────────
 const canCancelAppt = (appt) => {
@@ -59,19 +66,13 @@ const convertTo24h = (slot) => {
   return `${h.toString().padStart(2,'0')}:${min}`;
 };
 
-// ── Card variants ─────────────────────────────────────────────
-const cardVariants = {
-  hidden:  { opacity: 0, y: 18 },
-  visible: (i) => ({ opacity: 1, y: 0, transition: { delay: i * 0.06, duration: 0.35, ease: 'easeOut' } }),
-  exit:    { opacity: 0, y: -10, transition: { duration: 0.2 } },
-};
-
 // ── Appointment Card ──────────────────────────────────────────
-const AppointmentCard = ({ appt, index, onCancel }) => {
+const AppointmentCard = ({ appt, onCancel }) => {
   const cfg = apptStatus[appt.status] ?? apptStatus.pending;
   const Icon = cfg.icon;
   const cancellable = canCancelAppt(appt);
   const [cancelling, setCancelling] = useState(false);
+  const online = appt.consult_type === 'online';
 
   const handleCancel = async () => {
     setCancelling(true);
@@ -80,72 +81,55 @@ const AppointmentCard = ({ appt, index, onCancel }) => {
   };
 
   return (
-    <motion.div
-      custom={index}
-      variants={cardVariants}
-      initial="hidden"
-      animate="visible"
-      exit="exit"
-      layout
-      className="group bg-white rounded-2xl border border-slate-100 shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300 overflow-hidden"
-    >
-      {/* Top accent bar */}
-      <div className={`h-1 w-full ${appt.consult_type === 'online' ? 'bg-blue-400' : 'bg-emerald-500'}`} />
-
-      <div className="p-5 flex items-start gap-4">
-        {/* Icon */}
-        <div className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ${appt.consult_type === 'online' ? 'bg-blue-50' : 'bg-emerald-50'}`}>
-          <Calendar size={20} className={appt.consult_type === 'online' ? 'text-blue-500' : 'text-emerald-600'} />
-        </div>
-
-        <div className="flex-1 min-w-0">
-          <div className="flex items-start justify-between gap-3 flex-wrap">
-            <div>
-              <p className="font-bold text-slate-800 text-sm leading-tight">{appt.doctor_name || 'Doctor'}</p>
-              <p className="text-slate-500 text-xs mt-0.5">{appt.service || 'General Consultation'}</p>
-            </div>
-            <span className={`inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-1 rounded-full shrink-0 ${cfg.bg} ${cfg.text}`}>
-              <Icon size={11} strokeWidth={2.5} />
-              {cfg.label}
-            </span>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2.5">
-            <span className="text-xs text-slate-400 flex items-center gap-1.5">
-              <Calendar size={11} className="text-slate-300" /> {appt.date}
-            </span>
-            <span className="text-xs text-slate-400 flex items-center gap-1.5">
-              <Clock size={11} className="text-slate-300" /> {appt.time_slot}
-            </span>
-            {appt.consult_type && (
-              <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full capitalize ${appt.consult_type === 'online' ? 'bg-blue-50 text-blue-600' : 'bg-emerald-50 text-emerald-600'}`}>
-                {appt.consult_type}
-              </span>
-            )}
-          </div>
-
-          {appt.notes && (
-            <p className="text-xs text-slate-400 mt-2 italic leading-relaxed line-clamp-2">"{appt.notes}"</p>
-          )}
-
-          {cancellable && (
-            <button
-              onClick={handleCancel}
-              disabled={cancelling}
-              className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-red-500 border border-red-200 px-3 py-1 rounded-lg hover:bg-red-50 transition-colors disabled:opacity-50"
-            >
-              {cancelling ? <Loader2 size={11} className="animate-spin" /> : <Ban size={11} />}
-              {cancelling ? 'Cancelling...' : 'Cancel Appointment'}
-            </button>
-          )}
-        </div>
+    <li className="d2-card p-4 sm:p-5 flex items-start gap-4">
+      {/* Icon */}
+      <div className={`w-11 h-11 rounded-lg flex items-center justify-center shrink-0 ${online ? 'bg-haldi text-ink' : 'bg-emerald-700 text-white'}`}>
+        <Calendar size={20} aria-hidden="true" />
       </div>
-    </motion.div>
+
+      <div className="flex-1 min-w-0">
+        <div className="flex items-start justify-between gap-3 flex-wrap">
+          <div className="min-w-0">
+            <p className="font-bold text-ink text-lg leading-tight">{appt.doctor_name || 'Doctor'}</p>
+            <p className="d2-muted text-base mt-0.5">{appt.service || 'General Consultation'}</p>
+          </div>
+          <span className={`${chipBase} ${cfg.chip}`}>
+            <Icon size={14} strokeWidth={2.5} aria-hidden="true" />
+            {cfg.label}
+          </span>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 mt-3">
+          <span className="text-sm text-ink flex items-center gap-1.5">
+            <Calendar size={14} className="text-emerald-700" aria-hidden="true" /> {appt.date}
+          </span>
+          <span className="text-sm text-ink flex items-center gap-1.5">
+            <Clock size={14} className="text-emerald-700" aria-hidden="true" /> {appt.time_slot}
+          </span>
+          {appt.consult_type && (
+            <span className="text-sm font-bold px-2.5 py-0.5 rounded-md border-2 border-ink/20 bg-white text-ink capitalize">
+              {appt.consult_type}
+            </span>
+          )}
+        </div>
+
+        {appt.notes && (
+          <p className="text-sm d2-muted mt-2 leading-relaxed line-clamp-2">"{appt.notes}"</p>
+        )}
+
+        {cancellable && (
+          <button onClick={handleCancel} disabled={cancelling} className={cancelBtn}>
+            {cancelling ? <Loader2 size={14} className="animate-spin" aria-hidden="true" /> : <Ban size={14} aria-hidden="true" />}
+            {cancelling ? 'Cancelling...' : 'Cancel Appointment'}
+          </button>
+        )}
+      </div>
+    </li>
   );
 };
 
 // ── Order Card ────────────────────────────────────────────────
-const OrderCard = ({ order, index, onCancel }) => {
+const OrderCard = ({ order, onCancel }) => {
   const cfg = orderStatus[order.status] ?? orderStatus.pending;
   const cancellable = order.status === 'processing' || order.status === 'pending';
   const [cancelling, setCancelling] = useState(false);
@@ -162,108 +146,115 @@ const OrderCard = ({ order, index, onCancel }) => {
     : 'Products';
 
   return (
-    <motion.div
-      custom={index}
-      variants={cardVariants}
-      initial="hidden"
-      animate="visible"
-      exit="exit"
-      layout
-      className="group bg-white rounded-2xl border border-slate-100 shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300 overflow-hidden"
-    >
-      <div className="h-1 w-full bg-olive/40" />
-
-      <div className="p-5 flex items-start gap-4">
-        <div className="w-11 h-11 rounded-xl bg-amber-50 flex items-center justify-center shrink-0">
-          <Package size={20} className="text-amber-600" />
-        </div>
-
-        <div className="flex-1 min-w-0">
-          <div className="flex items-start justify-between gap-3 flex-wrap">
-            <div>
-              <p className="font-bold text-slate-800 text-sm leading-tight">
-                {itemCount > 0 ? `${itemCount} item${itemCount > 1 ? 's' : ''}` : 'Order'}
-              </p>
-              <p className="text-slate-400 text-[10px] font-mono mt-0.5">#{order.id.slice(0, 8).toUpperCase()}</p>
-              <p className="text-slate-500 text-xs mt-0.5 line-clamp-1">{itemNames}</p>
-            </div>
-            <span className={`inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-1 rounded-full shrink-0 ${cfg.bg} ${cfg.text}`}>
-              {cfg.label}
-            </span>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2.5">
-            <span className="text-xs text-slate-400 flex items-center gap-1.5">
-              <Calendar size={11} className="text-slate-300" />
-              {order.created_at ? new Date(order.created_at).toLocaleDateString('en-IN') : '—'}
-            </span>
-            {order.total && (
-              <span className="text-xs font-bold text-slate-700">
-                ₹{order.total}
-              </span>
-            )}
-          </div>
-
-          {/* Item list */}
-          {Array.isArray(order.items) && order.items.length > 0 && (
-            <div className="mt-2 flex flex-wrap gap-1.5">
-              {order.items.map((item, i) => (
-                <span key={i} className="text-[10px] bg-slate-100 text-slate-600 font-medium px-2 py-0.5 rounded-md">
-                  {item.name} ×{item.qty}
-                </span>
-              ))}
-            </div>
-          )}
-
-          {cancellable && (
-            <button
-              onClick={handleCancel}
-              disabled={cancelling}
-              className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-red-500 border border-red-200 px-3 py-1 rounded-lg hover:bg-red-50 transition-colors disabled:opacity-50"
-            >
-              {cancelling ? <Loader2 size={11} className="animate-spin" /> : <Ban size={11} />}
-              {cancelling ? 'Cancelling...' : 'Cancel Order'}
-            </button>
-          )}
-        </div>
+    <li className="d2-card p-4 sm:p-5 flex items-start gap-4">
+      <div className="w-11 h-11 rounded-lg bg-haldi text-ink flex items-center justify-center shrink-0">
+        <Package size={20} aria-hidden="true" />
       </div>
-    </motion.div>
+
+      <div className="flex-1 min-w-0">
+        <div className="flex items-start justify-between gap-3 flex-wrap">
+          <div className="min-w-0">
+            <p className="font-bold text-ink text-lg leading-tight">
+              {itemCount > 0 ? `${itemCount} item${itemCount > 1 ? 's' : ''}` : 'Order'}
+            </p>
+            <p className="d2-muted text-sm font-mono mt-0.5">#{order.id.slice(0, 8).toUpperCase()}</p>
+            <p className="d2-muted text-base mt-0.5 line-clamp-1">{itemNames}</p>
+          </div>
+          <span className={`${chipBase} ${cfg.chip}`}>
+            {cfg.label}
+          </span>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 mt-3">
+          <span className="text-sm text-ink flex items-center gap-1.5">
+            <Calendar size={14} className="text-emerald-700" aria-hidden="true" />
+            {order.created_at ? new Date(order.created_at).toLocaleDateString('en-IN') : '—'}
+          </span>
+          {order.total && (
+            <span className="font-display text-xl text-ink">
+              ₹{order.total}
+            </span>
+          )}
+        </div>
+
+        {/* Item list */}
+        {Array.isArray(order.items) && order.items.length > 0 && (
+          <div className="mt-3 flex flex-wrap gap-1.5">
+            {order.items.map((item, i) => (
+              <span key={i} className="text-sm bg-white border-2 border-ink/15 text-ink font-medium px-2.5 py-0.5 rounded-md">
+                {item.name} ×{item.qty}
+              </span>
+            ))}
+          </div>
+        )}
+
+        {cancellable && (
+          <button onClick={handleCancel} disabled={cancelling} className={cancelBtn}>
+            {cancelling ? <Loader2 size={14} className="animate-spin" aria-hidden="true" /> : <Ban size={14} aria-hidden="true" />}
+            {cancelling ? 'Cancelling...' : 'Cancel Order'}
+          </button>
+        )}
+      </div>
+    </li>
   );
 };
 
 // ── Empty state ───────────────────────────────────────────────
 const Empty = ({ tab }) => (
-  <motion.div
-    initial={{ opacity: 0, scale: 0.97 }}
-    animate={{ opacity: 1, scale: 1 }}
-    className="text-center py-20 bg-white rounded-2xl border border-dashed border-slate-200"
-  >
-    <div className="w-16 h-16 bg-slate-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
+  <div className="py-12 px-5 rounded-xl border-2 border-dashed border-ink/40 bg-white flex flex-col items-start gap-3">
+    <div className="w-14 h-14 bg-haldi-light border-2 border-ink rounded-lg flex items-center justify-center">
       {tab === 'appointments'
-        ? <Calendar size={28} className="text-slate-300" />
-        : <ShoppingBag size={28} className="text-slate-300" />
+        ? <Calendar size={26} className="text-ink" aria-hidden="true" />
+        : <ShoppingBag size={26} className="text-ink" aria-hidden="true" />
       }
     </div>
-    <p className="text-slate-600 font-semibold mb-1">
+    <p className="text-ink text-xl font-bold">
       {tab === 'appointments' ? 'No appointments yet' : 'No orders yet'}
     </p>
-    <p className="text-slate-400 text-sm mb-5">
+    <p className="d2-muted text-base">
       {tab === 'appointments'
-        ? 'Book a consultation with our Ayurvedic doctors.'
-        : 'Browse our Ayurvedic product catalog.'}
+        ? 'Book a consultation with one of our vaidyas.'
+        : 'See the Ayurvedic medicines and products we offer.'}
     </p>
     <Link
       to={tab === 'appointments' ? '/appointment' : '/products'}
-      className="inline-flex items-center gap-2 bg-emerald-700 text-white text-sm font-semibold px-5 py-2.5 rounded-xl hover:bg-emerald-800 transition-colors"
+      className="d2-btn-dark mt-1"
     >
-      {tab === 'appointments' ? <><Plus size={15} /> Book Now</> : <><ShoppingBag size={15} /> Shop Now</>}
+      {tab === 'appointments' ? <><Plus size={16} aria-hidden="true" /> Book Now</> : <><ShoppingBag size={16} aria-hidden="true" /> Shop Now</>}
     </Link>
-  </motion.div>
+  </div>
 );
 
 // ── Main ──────────────────────────────────────────────────────
+// The lists are only mounted once someone is logged in, keyed by their id, so a
+// login (or a switch of account) on this page loads fresh data without a reload.
 export default function HistoryPage() {
-  const { user, profile } = useAuth();
+  const { user } = useAuth();
+  const [authOpen, setAuthOpen] = useState(false);
+
+  if (!user) {
+    return (
+      <div className="min-h-[80vh] bg-paper">
+        <PageHeader
+          title="Sign In to View History"
+          subtitle="Log in to see your past and upcoming appointments and your orders."
+        >
+          <button type="button" onClick={() => setAuthOpen(true)} className="d2-btn-dark self-start">
+            Login / Register <ArrowRight size={18} aria-hidden="true" />
+          </button>
+        </PageHeader>
+        <AuthModal isOpen={authOpen} onClose={() => setAuthOpen(false)} />
+      </div>
+    );
+  }
+
+  return <HistoryContent key={user.id} />;
+}
+
+function HistoryContent() {
+  const { t } = useTranslation();
+  const { profile } = useAuth();
+  const prakriti = useMyCloudReports();
   const { appointments, loading: apptLoading, cancelAppointment } = useMyAppointments();
   const { orders, loading: orderLoading, cancelOrder } = useMyOrders();
   const [search, setSearch] = useState('');
@@ -281,7 +272,7 @@ export default function HistoryPage() {
       if (cancelAppointment) cancelAppointment(id);
     } else {
       console.error('Cancel appointment failed:', error?.message ?? 'No rows updated — check RLS policy');
-      alert('Could not cancel appointment. Please try again or contact support.');
+      alert('We could not cancel this appointment. Please try again or call the clinic.');
     }
   };
 
@@ -297,7 +288,7 @@ export default function HistoryPage() {
       if (cancelOrder) cancelOrder(id);
     } else {
       console.error('Cancel order failed:', error?.message ?? 'No rows updated — check RLS policy');
-      alert('Could not cancel order. Please try again or contact support.');
+      alert('We could not cancel this order. Please try again or call the clinic.');
     }
   };
 
@@ -316,6 +307,13 @@ export default function HistoryPage() {
     }),
   [orders, search]);
 
+  const filteredPrakriti = useMemo(() =>
+    prakriti.reports.filter(r =>
+      [r.profile_name, r.prakriti_type, r.created_at]
+        .join(' ').toLowerCase().includes(search.toLowerCase())
+    ),
+  [prakriti.reports, search]);
+
   const stats = {
     upcomingAppts: appointments.filter(a => ['pending','confirmed'].includes(a.status)).length,
     completedAppts: appointments.filter(a => a.status === 'completed').length,
@@ -324,115 +322,81 @@ export default function HistoryPage() {
 
   const loading = apptLoading || orderLoading;
 
-  // ── Not logged in ──────────────────────────────────────────
-  if (!user) {
-    return (
-      <div className="min-h-[80vh] flex items-center justify-center px-4">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="text-center max-w-md"
-        >
-          <div className="w-20 h-20 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-5">
-            <Leaf size={36} className="text-emerald-600" />
-          </div>
-          <h2 className="text-2xl font-black text-slate-800 mb-2">Sign In to View History</h2>
-          <p className="text-slate-500 mb-6">Your appointment history and orders are tied to your account.</p>
-          <Link
-            to="/auth"
-            className="inline-flex items-center gap-2 bg-emerald-700 text-white font-bold px-6 py-3 rounded-xl hover:bg-emerald-800 transition-colors"
-          >
-            Login / Register <ArrowRight size={16} />
-          </Link>
-        </motion.div>
-      </div>
-    );
-  }
+
+  const upcomingAppts = filteredAppts.filter(a => ['pending','confirmed'].includes(a.status));
+  const pastAppts = filteredAppts.filter(a => ['completed','cancelled'].includes(a.status));
 
   return (
-    <div className="min-h-screen bg-[#f4f8f5]">
+    <div className="min-h-screen bg-paper text-ink">
 
-      {/* ── Hero Header ── */}
-      <div className="bg-emerald-900 pt-28 pb-12 px-6">
-        <div className="max-w-4xl mx-auto">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-          >
-            <p className="text-emerald-400 text-sm font-semibold tracking-wider uppercase mb-1">
-              Welcome back, {profile?.full_name?.split(' ')[0] || 'Patient'}
-            </p>
-            <h1 className="text-4xl md:text-5xl font-black text-white tracking-tight mb-6">
-              Your History
-            </h1>
-
-            {/* Stats row */}
-            <div className="grid grid-cols-3 gap-3">
-              {[
-                { label: 'Upcoming',  value: stats.upcomingAppts,  icon: Calendar },
-                { label: 'Completed', value: stats.completedAppts, icon: CheckCircle },
-                { label: 'Orders',    value: stats.totalOrders,    icon: Package },
-              ].map(s => {
-                const Icon = s.icon;
-                return (
-                  <div key={s.label} className="bg-white/10 backdrop-blur rounded-2xl p-4 text-center">
-                    <Icon size={18} className="text-emerald-300 mx-auto mb-1.5" />
-                    <p className="text-2xl font-black text-white">{s.value}</p>
-                    <p className="text-emerald-400 text-[11px] font-semibold mt-0.5">{s.label}</p>
-                  </div>
-                );
-              })}
-            </div>
-          </motion.div>
+      {/* ── Header ── */}
+      <PageHeader
+        badge={`Welcome back, ${profile?.full_name?.split(' ')[0] || 'Patient'}`}
+        title="Your History"
+      >
+        {/* Stats row */}
+        <div className="grid grid-cols-3 gap-[2px] bg-ink border-2 border-ink rounded-xl overflow-hidden max-w-xl">
+          {[
+            { label: 'Upcoming',  value: stats.upcomingAppts,  icon: Calendar },
+            { label: 'Completed', value: stats.completedAppts, icon: CheckCircle },
+            { label: 'Orders',    value: stats.totalOrders,    icon: Package },
+          ].map(s => {
+            const Icon = s.icon;
+            return (
+              <div key={s.label} className="bg-paper px-3 py-3 sm:px-4 flex flex-col items-start">
+                <Icon size={18} className="text-emerald-700 mb-1" aria-hidden="true" />
+                <p className="font-display text-3xl text-ink leading-none">{s.value}</p>
+                <p className="text-sm font-bold d2-muted mt-1">{s.label}</p>
+              </div>
+            );
+          })}
         </div>
-      </div>
+      </PageHeader>
 
-      <div className="max-w-4xl mx-auto px-4 py-8">
+      <div className="d2-x d2-section">
 
         {/* ── Search ── */}
         <div className="relative max-w-xl mb-6">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-[#5C564B] pointer-events-none" size={18} aria-hidden="true" />
           <input
             type="text"
             placeholder="Search by doctor, product, date, status..."
+            aria-label="Search by doctor, product, date, status..."
             value={search}
             onChange={e => setSearch(e.target.value)}
-            className="w-full pl-11 pr-10 py-3 rounded-xl border border-slate-200 bg-white shadow-sm focus:outline-none focus:ring-2 focus:ring-emerald-300 text-sm transition-all"
+            className="d2-input !pl-11 !pr-12"
           />
-          <AnimatePresence>
-            {search && (
-              <motion.button
-                initial={{ opacity: 0, scale: 0.8 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.8 }}
-                onClick={() => setSearch('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
-              >
-                <X size={16} />
-              </motion.button>
-            )}
-          </AnimatePresence>
+          {search && (
+            <button
+              onClick={() => setSearch('')}
+              aria-label="Clear search"
+              className="absolute right-1 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center rounded-lg text-ink hover:bg-haldi-light"
+            >
+              <X size={18} aria-hidden="true" />
+            </button>
+          )}
         </div>
 
         {/* ── Tabs ── */}
-        <div className="flex gap-2 mb-6">
+        <div className="flex flex-wrap items-center gap-2 mb-6 pb-4 border-b-2 border-ink">
           {[
             { key: 'appointments', label: 'Appointments', count: filteredAppts.length },
             { key: 'orders',       label: 'Purchases',    count: filteredOrders.length },
+            { key: 'prakriti',     label: t('prakriti.cloud.historyTab'), count: filteredPrakriti.length },
           ].map(t => (
             <button
               key={t.key}
               onClick={() => setTab(t.key)}
-              className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold transition-all ${
+              aria-pressed={tab === t.key}
+              className={`flex items-center gap-2 min-h-[44px] px-4 sm:px-5 rounded-full border-2 border-ink text-base font-bold transition-colors ${
                 tab === t.key
-                  ? 'bg-emerald-700 text-white shadow-md shadow-emerald-200'
-                  : 'bg-white text-slate-600 border border-slate-200 hover:border-emerald-300'
+                  ? 'bg-ink text-white'
+                  : 'bg-transparent text-ink hover:bg-haldi-light'
               }`}
             >
               {t.label}
-              <span className={`text-[11px] px-2 py-0.5 rounded-full font-bold ${
-                tab === t.key ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500'
+              <span className={`text-sm px-2 py-0.5 rounded-full font-bold ${
+                tab === t.key ? 'bg-haldi text-ink' : 'bg-ink/10 text-ink'
               }`}>
                 {t.count}
               </span>
@@ -440,95 +404,101 @@ export default function HistoryPage() {
           ))}
 
           {/* Book new appointment CTA */}
-          <Link
-            to="/appointment"
-            className="ml-auto flex items-center gap-1.5 text-sm font-semibold text-emerald-700 border border-emerald-200 px-4 py-2 rounded-xl hover:bg-emerald-50 transition-colors"
-          >
-            <Plus size={15} /> Book
+          <Link to="/appointment" className="ml-auto d2-btn-haldi !py-2.5 !px-4 min-h-[44px]">
+            <Plus size={16} aria-hidden="true" /> Book
           </Link>
         </div>
 
         {/* ── Content ── */}
         {loading ? (
-          <div className="flex items-center justify-center py-24 text-slate-400">
-            <Loader2 size={28} className="animate-spin mr-3" />
-            <p className="text-sm">Loading your history...</p>
+          <div className="flex items-center py-16 d2-muted" role="status">
+            <Loader2 size={28} className="animate-spin mr-3" aria-hidden="true" />
+            <p className="text-base font-bold">Loading your history...</p>
           </div>
         ) : (
-          <AnimatePresence mode="wait">
+          <>
             {tab === 'appointments' && (
-              <motion.div key="appointments" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+              <div>
                 {filteredAppts.length === 0 ? (
                   search
-                    ? <p className="text-center text-slate-400 py-16">No appointments matching "{search}"</p>
+                    ? <p className="d2-muted text-lg font-bold py-12">No appointments matching "{search}"</p>
                     : <Empty tab="appointments" />
                 ) : (
                   <>
                     {/* Upcoming group */}
-                    {filteredAppts.filter(a => ['pending','confirmed'].includes(a.status)).length > 0 && (
-                      <div className="mb-8">
-                        <h2 className="text-[11px] font-black text-slate-400 uppercase tracking-widest mb-3 flex items-center gap-2">
-                          <span className="w-2 h-2 rounded-full bg-blue-400 inline-block" />
+                    {upcomingAppts.length > 0 && (
+                      <section className="mb-10">
+                        <h2 className="d2-kicker mb-3 flex items-center gap-2">
+                          <span className="w-2.5 h-2.5 rounded-full bg-haldi border-2 border-ink inline-block" aria-hidden="true" />
                           Upcoming
                         </h2>
-                        <div className="space-y-3">
-                          <AnimatePresence>
-                            {filteredAppts.filter(a => ['pending','confirmed'].includes(a.status)).map((appt, i) => (
-                              <AppointmentCard
-                                key={appt.id} appt={appt} index={i}
-                                onCancel={handleCancelAppt}
-                              />
-                            ))}
-                          </AnimatePresence>
-                        </div>
-                      </div>
+                        <ul className="grid gap-4 lg:grid-cols-2">
+                          {upcomingAppts.map((appt) => (
+                            <AppointmentCard
+                              key={appt.id} appt={appt}
+                              onCancel={handleCancelAppt}
+                            />
+                          ))}
+                        </ul>
+                      </section>
                     )}
 
                     {/* Past group */}
-                    {filteredAppts.filter(a => ['completed','cancelled'].includes(a.status)).length > 0 && (
-                      <div>
-                        <h2 className="text-[11px] font-black text-slate-400 uppercase tracking-widest mb-3 flex items-center gap-2">
-                          <span className="w-2 h-2 rounded-full bg-slate-300 inline-block" />
+                    {pastAppts.length > 0 && (
+                      <section>
+                        <h2 className="d2-kicker mb-3 flex items-center gap-2">
+                          <span className="w-2.5 h-2.5 rounded-full bg-ink/30 inline-block" aria-hidden="true" />
                           Past
                         </h2>
-                        <div className="space-y-3">
-                          <AnimatePresence>
-                            {filteredAppts.filter(a => ['completed','cancelled'].includes(a.status)).map((appt, i) => (
-                              <AppointmentCard
-                                key={appt.id} appt={appt} index={i}
-                                onCancel={handleCancelAppt}
-                              />
-                            ))}
-                          </AnimatePresence>
-                        </div>
-                      </div>
+                        <ul className="grid gap-4 lg:grid-cols-2">
+                          {pastAppts.map((appt) => (
+                            <AppointmentCard
+                              key={appt.id} appt={appt}
+                              onCancel={handleCancelAppt}
+                            />
+                          ))}
+                        </ul>
+                      </section>
                     )}
                   </>
                 )}
-              </motion.div>
+              </div>
+            )}
+
+            {tab === 'prakriti' && (
+              <div className="flex flex-col gap-5">
+                <p className="d2-muted">{t('prakriti.cloud.myReportsHint')}</p>
+                <CloudReportList
+                  reports={filteredPrakriti}
+                  loading={prakriti.loading}
+                  error={prakriti.error}
+                  onDelete={prakriti.remove}
+                />
+                <Link to="/prakriti" className="d2-btn-outline self-start">
+                  {t('prakriti.cloud.startCheck')} <ArrowRight size={16} aria-hidden="true" />
+                </Link>
+              </div>
             )}
 
             {tab === 'orders' && (
-              <motion.div key="orders" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+              <div>
                 {filteredOrders.length === 0 ? (
                   search
-                    ? <p className="text-center text-slate-400 py-16">No orders matching "{search}"</p>
+                    ? <p className="d2-muted text-lg font-bold py-12">No orders matching "{search}"</p>
                     : <Empty tab="orders" />
                 ) : (
-                  <div className="space-y-3">
-                    <AnimatePresence>
-                      {filteredOrders.map((order, i) => (
-                        <OrderCard
-                          key={order.id} order={order} index={i}
-                          onCancel={handleCancelOrder}
-                        />
-                      ))}
-                    </AnimatePresence>
-                  </div>
+                  <ul className="grid gap-4 lg:grid-cols-2">
+                    {filteredOrders.map((order) => (
+                      <OrderCard
+                        key={order.id} order={order}
+                        onCancel={handleCancelOrder}
+                      />
+                    ))}
+                  </ul>
                 )}
-              </motion.div>
+              </div>
             )}
-          </AnimatePresence>
+          </>
         )}
       </div>
     </div>

@@ -1,5 +1,6 @@
 // src/components/ProtectedRoute.jsx
-// Supports role="admin" | role="doctor" | role="patient" | no role (any logged-in user)
+// Supports role="admin" | role="doctor" | role="patient" | no role (any logged-in user).
+// role may also be an array, e.g. ['doctor', 'admin'] (admins can preview the doctor panel).
 
 import React from 'react';
 import { Navigate } from 'react-router-dom';
@@ -34,7 +35,8 @@ const ProtectedRoute = ({ children, role }) => {
   }
 
   // Logged in but wrong role → redirect to their own dashboard
-  if (role && profile.role !== role) {
+  const allowed = Array.isArray(role) ? role : role ? [role] : null;
+  if (allowed && !allowed.includes(profile.role)) {
     const redirectMap = {
       admin:   '/admin-dashboard',
       doctor:  '/doctor-dashboard',

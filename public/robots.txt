@@ -1,7 +1,0 @@
-User-agent: *
-Allow: /
-Disallow: /admin-dashboard
-Disallow: /doctor-dashboard
-Disallow: /reset-password
-
-Sitemap: https://shrimac.com/sitemap.xml

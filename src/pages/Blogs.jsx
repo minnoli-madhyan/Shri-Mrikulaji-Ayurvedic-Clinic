@@ -3,13 +3,15 @@
 // Public Blog Listing Page
 // - Fetches visible blogs from Supabase
 // - Bilingual rendering via react-i18next
-// - Responsive grid layout
+// - Responsive grid layout (theme D2: PageHeader + bordered cards)
 // ─────────────────────────────────────────────────────────────
 
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { BookOpen, Calendar, AlertCircle } from 'lucide-react';
+import { BookOpen, Calendar } from 'lucide-react';
+import LoadError from '../components/LoadError';
+import PageHeader from '../components/PageHeader';
 import { useBlogs } from '../hooks/useBlogs';
 import { getImageUrl } from '../lib/blogStorage';
 
@@ -33,14 +35,14 @@ const BlogCard = ({ blog, lang }) => {
   return (
     <Link
       to={`/blogs/${blog.slug}`}
-      className="group bg-white rounded-2xl border border-slate-100 shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all duration-300 overflow-hidden flex flex-col"
+      className="group d2-card overflow-hidden flex flex-col h-full hover:bg-haldi-light transition-colors focus-visible:outline focus-visible:outline-4 focus-visible:outline-haldi"
     >
       {/* Image */}
-      <div className="relative h-48 overflow-hidden bg-slate-100">
+      <div className="relative h-48 overflow-hidden bg-white border-b-2 border-ink">
         <img
           src={imgUrl}
           alt={title}
-          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+          className="w-full h-full object-cover"
           onError={e => { e.target.src = PLACEHOLDER; }}
           loading="lazy"
         />
@@ -49,20 +51,20 @@ const BlogCard = ({ blog, lang }) => {
       {/* Content */}
       <div className="flex flex-col flex-1 p-5">
         {date && (
-          <div className="flex items-center gap-1.5 text-xs text-slate-400 mb-2">
-            <Calendar size={12} />
+          <div className="flex items-center gap-1.5 text-sm d2-muted mb-2">
+            <Calendar size={14} aria-hidden="true" />
             <span>{date}</span>
           </div>
         )}
         <h2
-          className="font-bold text-slate-800 text-lg leading-snug mb-1.5 group-hover:text-emerald-700 transition-colors line-clamp-2"
+          className="font-bold text-ink text-xl leading-snug mb-1.5 line-clamp-2"
           lang={isHi ? 'hi' : 'en'}
         >
           {title}
         </h2>
         {subhead && (
           <p
-            className="text-emerald-700 text-sm font-medium mb-2 line-clamp-1"
+            className="text-emerald-700 text-base font-bold mb-2 line-clamp-1"
             lang={isHi ? 'hi' : 'en'}
           >
             {subhead}
@@ -70,14 +72,14 @@ const BlogCard = ({ blog, lang }) => {
         )}
         {summary && (
           <p
-            className="text-slate-500 text-sm leading-relaxed line-clamp-3 flex-1"
+            className="d2-muted text-base leading-relaxed line-clamp-3 flex-1"
             lang={isHi ? 'hi' : 'en'}
           >
             {summary}
           </p>
         )}
-        <div className="mt-4 flex items-center gap-1.5 text-emerald-700 text-sm font-semibold">
-          <BookOpen size={14} />
+        <div className="mt-4 inline-flex items-center gap-1.5 text-ink text-base font-bold underline underline-offset-4 decoration-2 decoration-haldi">
+          <BookOpen size={16} aria-hidden="true" />
           <span>{isHi ? 'पूरा पढ़ें' : 'Read More'}</span>
         </div>
       </div>
@@ -91,41 +93,33 @@ const Blogs = () => {
   const { blogs, loading, error } = useBlogs();
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-paper text-ink">
 
-      {/* Hero banner */}
-      <div className="bg-gradient-to-br from-emerald-900 to-emerald-700 text-white pt-28 pb-16 px-6">
-        <div className="max-w-5xl mx-auto text-center">
-          <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm rounded-full px-4 py-1.5 text-sm font-medium mb-4">
-            <BookOpen size={15} />
-            {lang === 'hi' ? 'ज्ञान व स्वास्थ्य' : 'Knowledge & Wellness'}
-          </div>
-          <h1 className="text-4xl md:text-5xl font-bold mb-3" lang={lang}>
-            {lang === 'hi' ? 'हमारा ब्लॉग' : 'Our Blog'}
-          </h1>
-          <p className="text-white/75 text-lg max-w-xl mx-auto" lang={lang}>
-            {lang === 'hi'
-              ? 'आयुर्वेद, स्वास्थ्य और प्राकृतिक जीवनशैली पर विशेषज्ञ ज्ञान'
-              : 'Expert insights on Ayurveda, wellness & natural living'}
-          </p>
-        </div>
+      <div lang={lang}>
+        <PageHeader
+          badge={lang === 'hi' ? 'स्वास्थ्य लेख' : 'Health Articles'}
+          title={lang === 'hi' ? 'हमारा ब्लॉग' : 'Our Blog'}
+          subtitle={lang === 'hi'
+            ? 'आयुर्वेद, खान-पान और रोज़ की दिनचर्या पर हमारे क्लिनिक से लेख'
+            : 'Articles from our clinic on Ayurveda, diet and daily routine'}
+        />
       </div>
 
       {/* Content */}
-      <div className="max-w-6xl mx-auto px-4 py-12">
+      <div className="d2-x d2-section">
 
         {/* Loading */}
         {loading && (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {[1, 2, 3, 4, 5, 6].map(n => (
-              <div key={n} className="bg-white rounded-2xl border border-slate-100 overflow-hidden animate-pulse">
-                <div className="h-48 bg-slate-200" />
+              <div key={n} className="d2-card overflow-hidden animate-pulse" aria-hidden="true">
+                <div className="h-48 bg-ink/10 border-b-2 border-ink" />
                 <div className="p-5 space-y-3">
-                  <div className="h-3 bg-slate-200 rounded w-1/3" />
-                  <div className="h-5 bg-slate-200 rounded" />
-                  <div className="h-4 bg-slate-200 rounded w-4/5" />
-                  <div className="h-4 bg-slate-200 rounded" />
-                  <div className="h-4 bg-slate-200 rounded w-3/4" />
+                  <div className="h-3 bg-ink/10 rounded w-1/3" />
+                  <div className="h-5 bg-ink/10 rounded" />
+                  <div className="h-4 bg-ink/10 rounded w-4/5" />
+                  <div className="h-4 bg-ink/10 rounded" />
+                  <div className="h-4 bg-ink/10 rounded w-3/4" />
                 </div>
               </div>
             ))}
@@ -134,23 +128,18 @@ const Blogs = () => {
 
         {/* Error */}
         {!loading && error && (
-          <div className="flex items-center gap-3 bg-red-50 border border-red-100 rounded-2xl p-5 max-w-lg mx-auto">
-            <AlertCircle size={20} className="text-red-500 shrink-0" />
-            <p className="text-red-700 text-sm font-medium">
-              {lang === 'hi' ? 'ब्लॉग लोड नहीं हो सके।' : 'Could not load blogs.'} {error}
-            </p>
-          </div>
+          <LoadError error={error} />
         )}
 
         {/* Empty state */}
         {!loading && !error && blogs.length === 0 && (
-          <div className="text-center py-24">
-            <BookOpen size={48} className="mx-auto mb-4 opacity-20 text-slate-400" />
-            <p className="text-slate-500 text-lg font-medium">
-              {lang === 'hi' ? 'अभी कोई ब्लॉग उपलब्ध नहीं है।' : 'No blogs available yet.'}
+          <div className="py-12 px-5 rounded-xl border-2 border-dashed border-ink/40 bg-white">
+            <BookOpen size={40} className="mb-4 text-emerald-700" aria-hidden="true" />
+            <p className="text-ink text-xl font-bold">
+              {lang === 'hi' ? 'अभी कोई लेख नहीं है।' : 'No articles yet.'}
             </p>
-            <p className="text-slate-400 text-sm mt-1">
-              {lang === 'hi' ? 'जल्द ही नई सामग्री आएगी।' : 'Check back soon for new content.'}
+            <p className="d2-muted text-base mt-1">
+              {lang === 'hi' ? 'नए लेख जल्द ही जोड़े जाएँगे।' : 'New articles will be added soon.'}
             </p>
           </div>
         )}
@@ -158,10 +147,10 @@ const Blogs = () => {
         {/* Blog grid */}
         {!loading && !error && blogs.length > 0 && (
           <>
-            <p className="text-sm text-slate-400 mb-6">
+            <p className="d2-kicker mb-5">
               {blogs.length} {lang === 'hi' ? 'लेख' : 'article'}{blogs.length !== 1 ? (lang === 'hi' ? '' : 's') : ''}
             </p>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
               {blogs.map(blog => (
                 <BlogCard key={blog.id} blog={blog} lang={lang} />
               ))}

@@ -17,10 +17,12 @@ const ALLOWED_ORIGINS   = (Deno.env.get("ALLOWED_ORIGINS") ?? "https://shrimac.c
 //   public — anyone (guest booking / checkout); recipient is forced to ADMIN_PHONE
 //   user   — any signed-in user
 //   staff  — signed-in admin or doctor only
+// Admin alerts never trust client text: the server rebuilds them from the real
+// appointment / order row (see resolveAdminAlert) and sends at most one per row.
 const POLICY: Record<string, "public" | "user" | "staff"> = {
   admin_appt_alert:         "public",
   admin_order_alert:        "user",
-  order_confirmation:       "user",
+  order_confirmation:       "staff",
   appointment_confirmation: "staff",
   appointment_reminder:     "staff",
   order_tracking:           "staff",
@@ -212,6 +214,85 @@ function buildBody(
   }
 }
 
+// ── Admin alerts: rebuild from the database, one alert per row ────────────────
+const ALERT_WINDOW_MS = 15 * 60_000;   // only rows created in the last 15 minutes
+const last10 = (p: string) => String(p ?? "").replace(/\D/g, "").slice(-10);
+
+type AlertResult =
+  | { data: Record<string, string>; markTable: "appointments" | "orders"; markId: string }
+  | { skip: string }
+  | { error: string; status: number };
+
+async function resolveAdminAlert(
+  type: string,
+  input: Record<string, string>,
+  userId: string | null,
+): Promise<AlertResult> {
+  const admin = createClient(SUPABASE_URL, SUPABASE_SERVICE);
+  const since = new Date(Date.now() - ALERT_WINDOW_MS).toISOString();
+
+  if (type === "admin_appt_alert") {
+    const phone10 = last10(input.phone);
+    if (phone10.length !== 10) return { error: "admin_appt_alert requires phone", status: 400 };
+    const { data: rows, error } = await admin
+      .from("appointments")
+      .select("id, patient_name, patient_phone, doctor_name, date, time_slot, created_at, admin_alerted_at, status")
+      .eq("status", "pending")
+      .is("admin_alerted_at", null)
+      .gte("created_at", since)
+      .order("created_at", { ascending: false })
+      .limit(20);
+    if (error) return { error: error.message, status: 500 };
+    const row = (rows ?? []).find((r) => last10(r.patient_phone) === phone10);
+    if (!row) return { skip: "no new pending appointment for this phone" };
+    return {
+      markTable: "appointments",
+      markId: row.id,
+      data: {
+        patientName: row.patient_name,
+        phone: row.patient_phone,
+        doctorName: row.doctor_name,
+        dateTime: `${row.date}, ${row.time_slot}`,
+      },
+    };
+  }
+
+  if (type === "admin_order_alert") {
+    if (!userId) return { error: "Sign in to use this endpoint", status: 401 };
+    if (!input.orderId) return { error: "admin_order_alert requires orderId", status: 400 };
+    const { data: order, error } = await admin
+      .from("orders")
+      .select("id, user_id, items, total, delivery_address, created_at, admin_alerted_at")
+      .eq("id", input.orderId)
+      .maybeSingle();
+    if (error) return { error: error.message, status: 500 };
+    if (!order || order.user_id !== userId) return { error: "Order not found", status: 404 };
+    if (order.admin_alerted_at) return { skip: "already alerted" };
+    if (new Date(order.created_at).getTime() < Date.now() - ALERT_WINDOW_MS) return { skip: "order too old" };
+
+    let addr: Record<string, string> = {};
+    try { addr = JSON.parse(order.delivery_address ?? "{}"); } catch { /* plain text address */ }
+    const items = Array.isArray(order.items) ? order.items : [];
+    const first = items[0];
+    const summary = first
+      ? `${first.name} ×${first.qty}${items.length > 1 ? ` + ${items.length - 1} more` : ""}`
+      : "—";
+    return {
+      markTable: "orders",
+      markId: order.id,
+      data: {
+        customerName: addr.full_name || "Customer",
+        phone: addr.mobile || "—",
+        orderId: "#" + String(order.id).slice(0, 8).toUpperCase(),
+        items: summary,
+        total: "₹" + Number(order.total || 0).toLocaleString("en-IN"),
+      },
+    };
+  }
+
+  return { error: `Not an admin alert: ${type}`, status: 400 };
+}
+
 // ── Request handler ───────────────────────────────────────────────────────────
 serve(async (req) => {
   corsHeaders = corsFor(req);
@@ -253,6 +334,7 @@ serve(async (req) => {
     return errorResponse("VALIDATION_ERROR", `Unknown message type: "${type}"`, 400);
   }
 
+  let userId: string | null = null;
   if (level !== "public") {
     const jwt = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
     const userClient = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
@@ -262,6 +344,7 @@ serve(async (req) => {
     if (!user) {
       return errorResponse("UNAUTHORIZED", "Sign in to use this endpoint", 401);
     }
+    userId = user.id;
     if (level === "staff") {
       const admin = createClient(SUPABASE_URL, SUPABASE_SERVICE);
       const { data: prof } = await admin.from("profiles").select("role").eq("id", user.id).single();
@@ -274,8 +357,21 @@ serve(async (req) => {
     }
   }
 
-  // Admin alerts always go to the clinic's own number, never a client-supplied one.
-  if (ADMIN_ONLY_RECIPIENT.has(type)) to = ADMIN_PHONE;
+  // Admin alerts always go to the clinic's own number, never a client-supplied one,
+  // and their text is rebuilt from the database row (client text is ignored).
+  let markAfterSend: { table: "appointments" | "orders"; id: string } | null = null;
+  if (ADMIN_ONLY_RECIPIENT.has(type)) {
+    to = ADMIN_PHONE;
+    const resolved = await resolveAdminAlert(type, data, userId);
+    if ("error" in resolved) return errorResponse("VALIDATION_ERROR", resolved.error, resolved.status);
+    if ("skip" in resolved) {
+      return new Response(JSON.stringify({ skipped: resolved.skip }), {
+        status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    data = resolved.data;
+    markAfterSend = { table: resolved.markTable, id: resolved.markId };
+  }
 
   // ── Build template body ───────────────────────────────────────────────────
   const result = buildBody(type, to, data);
@@ -321,6 +417,15 @@ serve(async (req) => {
 
   const msgId = (apiResult as any)?.messages?.[0]?.id ?? "—";
   console.log(`[send-whatsapp] OK type=${type} to=${to} msgId=${msgId}`);
+
+  if (markAfterSend) {
+    const admin = createClient(SUPABASE_URL, SUPABASE_SERVICE);
+    const { error: markErr } = await admin
+      .from(markAfterSend.table)
+      .update({ admin_alerted_at: new Date().toISOString() })
+      .eq("id", markAfterSend.id);
+    if (markErr) console.error(`[send-whatsapp] could not mark ${markAfterSend.table} ${markAfterSend.id}: ${markErr.message}`);
+  }
 
   return new Response(JSON.stringify(apiResult), {
     status:  200,

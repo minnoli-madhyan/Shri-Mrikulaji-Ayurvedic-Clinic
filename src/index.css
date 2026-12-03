@@ -2,66 +2,10 @@
 @tailwind components;
 @tailwind utilities;
 
-body {
-  font-family: Arial, sans-serif;
-}
-
-/* home page services section */
-@keyframes marquee {
-  0% {
-    transform: translateX(0);
-  }
-  100% {
-    transform: translateX(-50%);
-  }
-}
-
-.marquee-track {
-  animation: marquee 30s linear infinite; /* adjust speed here */
-}
-
-/* Home page testiomonial cars */
-.testimonial-card {
-  position: absolute;
-  width: 280px;
-  padding: 25px;
-  background: white;
-  border-radius: 12px;
-  box-shadow: 0 4px 10px rgba(0,0,0,0.15);
-  text-align: center;
-  transition: transform 0.5s ease, opacity 0.5s ease, left 0.5s ease;
-  opacity: 0.6;
-  z-index: 1;
-}
-
-.testimonial-card.left {
-  left: 15%;
-  transform: translateX(-50%) scale(0.85);
-}
-
-.testimonial-card.center {
-  left: 50%;
-  transform: translateX(-50%) scale(1.2);
-  opacity: 1;
-  z-index: 3;
-}
-
-.testimonial-card.right {
-  left: 85%;
-  transform: translateX(-50%) scale(0.85);
-}
-
-.client-img {
-  width: 70px;
-  height: 70px;
-  margin-top: -50px;
-  border-radius: 50%;
-  border: 3px solid white;
-  object-fit: cover;
-  background: white;
-}
-
-
+/* Scale the whole (rem-based) site up on large monitors so edge-to-edge
+   layouts don't look sparse and tiny. */
+@media (min-width: 1536px) { html { font-size: 17px; } }
+@media (min-width: 1800px) { html { font-size: 18px; } }
 
 @layer base {
   :root {
@@ -125,7 +69,7 @@ body {
 @layer components {
   /* --- Layout & Typography --- */
   .page-container {
-    @apply min-h-screen bg-[#FCFDFB] font-sans text-slate-900 selection:bg-emerald-100 selection:text-emerald-900;
+    @apply min-h-screen bg-paper font-sans text-ink selection:bg-haldi-light selection:text-ink;
   }
   .section-heading {
     @apply text-3xl md:text-5xl font-serif font-bold text-emerald-900 mb-4;
@@ -258,8 +202,8 @@ body {
 }
 
 .page-container {
-  /* Shifted from #FCFDFB to a slightly deeper, sophisticated mint-gray */
-  @apply min-h-screen bg-[#F1F5F2] font-sans text-slate-900 selection:bg-emerald-100 selection:text-emerald-900;
+  /* Theme D2 paper background (kept in sync with the @layer version above) */
+  @apply min-h-screen bg-paper font-sans text-ink selection:bg-haldi-light selection:text-ink;
 }
 
 .card-base {
@@ -359,4 +303,109 @@ body {
   opacity: 0;
   max-height: 0;
   margin: 0 !important;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   Theme D2 building blocks — use these on every page so the
+   site stays consistent. Colours/fonts live in tailwind.config.js
+   (ink, paper, haldi, emerald = brand green; font-display = Rozha One).
+────────────────────────────────────────────────────────────── */
+@layer components {
+  /* Edge-to-edge horizontal padding, same as the header */
+  .d2-x        { @apply px-4 md:px-8 lg:px-12; }
+  .d2-section  { @apply py-8 md:py-16; }
+  /* Forms and step-by-step flows: one centred, readable column on wide screens */
+  .d2-form-col { @apply w-full max-w-4xl mx-auto; }
+
+  /* Buttons */
+  .d2-btn          { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-[15px] md:px-6 md:py-3.5 md:text-base font-bold transition-colors disabled:opacity-50 disabled:cursor-not-allowed; }
+  .d2-btn-dark     { @apply d2-btn bg-ink text-white hover:bg-emerald-800; }
+  .d2-btn-haldi    { @apply d2-btn bg-haldi text-ink hover:bg-haldi-dark; }
+  .d2-btn-green    { @apply d2-btn bg-emerald-700 text-white hover:bg-emerald-800; }
+  .d2-btn-outline  { @apply d2-btn border-2 border-ink text-ink bg-transparent hover:bg-haldi-light; }
+
+  /* Surfaces */
+  .d2-card       { @apply bg-paper border-2 border-ink rounded-xl; }
+  .d2-card-soft  { @apply bg-white border border-ink/15 rounded-xl; }
+  .d2-band       { @apply bg-emerald-700 text-white rounded-2xl; }
+
+  /* Small labels */
+  .d2-badge   { @apply inline-flex self-start items-center gap-1.5 bg-emerald-700 text-white text-sm font-bold px-3.5 py-1.5 rounded-md; }
+  .d2-kicker  { @apply text-sm font-bold uppercase tracking-wider text-emerald-700; }
+
+  /* Forms */
+  .d2-label   { @apply block text-sm font-bold text-ink mb-1.5; }
+  .d2-input   { @apply w-full min-h-[48px] rounded-lg border-2 border-ink/20 bg-white px-3.5 py-2.5 text-base text-ink placeholder:text-[#8A8376] focus:border-ink focus:outline-none focus:ring-2 focus:ring-haldi/50; }
+
+  /* Text */
+  .d2-h2      { @apply font-display text-ink text-[1.65rem] md:text-[2.6rem] leading-tight; }
+  .d2-lead    { @apply text-base md:text-lg text-[#3A362F] leading-relaxed; }
+  .d2-muted   { @apply text-[#5C564B]; }
+}
+
+/* ─────────────────────────────────────────────────────────────
+   Print: hide site chrome (header, footer, fixed bars, buttons) on every page.
+   The Prakriti report has its own print layout (features/prakriti/print.css).
+────────────────────────────────────────────────────────────── */
+@media print {
+  @page { margin: 14mm; }
+  html, body { background: #fff !important; }
+  body > #root header,
+  body > #root footer,
+  body > #root nav.fixed,
+  body > #root .fixed,
+  body > #root button,
+  body > #root .print\:hidden { display: none !important; }
+  main { overflow: visible !important; }
+  #root > div { padding-bottom: 0 !important; }
+}
+
+/* ─────────────────────────────────────────────────────────────
+   Motion layer (src/components/motion/SiteMotion.jsx)
+   Start states apply only under html.rv-on, which is never set for
+   reduced-motion visitors or without IntersectionObserver.
+────────────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: no-preference) {
+  html.rv-on .rv > * {
+    opacity: 0;
+    transform: translateY(26px);
+    transition: opacity 0.6s ease, transform 0.75s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  html.rv-on .rv.rv-in > * { opacity: 1; transform: none; }
+  html.rv-on .rv.rv-in > *:nth-child(2) { transition-delay: 0.08s; }
+  html.rv-on .rv.rv-in > *:nth-child(3) { transition-delay: 0.16s; }
+  html.rv-on .rv.rv-in > *:nth-child(n + 4) { transition-delay: 0.22s; }
+
+  html.rv-on .rv .rv-item {
+    opacity: 0;
+    transform: translateY(18px) scale(0.98);
+    transition: opacity 0.5s ease, transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+    transition-delay: calc(0.12s + var(--rv-i, 0) * 0.06s);
+  }
+  html.rv-on .rv.rv-in .rv-item { opacity: 1; transform: none; }
+
+  /* Page change: a short fade-up of the new page */
+  .page-in { animation: page-in 0.38s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  @keyframes page-in {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: none; }
+  }
+
+  /* Tactile buttons: lift on hover, press on tap */
+  .d2-btn { transition: background-color 0.2s, color 0.2s, transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.2s; }
+  .d2-btn:not(:disabled):hover { transform: translateY(-2px); box-shadow: 0 5px 0 rgba(28, 26, 23, 0.9); }
+  .d2-btn-dark:not(:disabled):hover, .d2-btn-green:not(:disabled):hover { box-shadow: 0 5px 0 #E8A317; }
+  .d2-btn:not(:disabled):active { transform: translateY(1px) scale(0.98); box-shadow: none; }
+
+  /* Cards that are links / hold a primary action lift a little */
+  a.d2-card, .d2-card.d2-hover {
+    transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.3s;
+  }
+  a.d2-card:hover, .d2-card.d2-hover:hover { transform: translateY(-4px); box-shadow: 6px 6px 0 #E8A317; }
+}
+
+/* Keyboard users always get a clear focus ring */
+:where(a, button, [role="button"], [role="radio"]):focus-visible {
+  outline: 3px solid #E8A317;
+  outline-offset: 2px;
 }

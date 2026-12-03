@@ -5,6 +5,7 @@ import { Leaf, Calendar, Clock, CheckCircle, XCircle, Bell, LogOut, Search, Eye,
 import { useAuth } from '../context/AuthContext';
 import { supabase } from '../lib/supabase';
 import { sendAppointmentConfirmation } from '../lib/whatsapp';
+import PatientPrakritiLink from '../features/prakriti/components/PatientPrakritiLink';
 
 const statusConfig = {
   pending:   { label: 'Pending',   color: 'bg-amber-100 text-amber-700',     dot: 'bg-amber-500' },
@@ -71,6 +72,10 @@ const SlotCard = ({ slot, appt, blocked, onClickAppt, onClickEmpty, onUnblock, i
 
 const DoctorDashboard = () => {
   const { user, profile, loading: authLoading, signOut } = useAuth();
+  const isAdmin = profile?.role === 'admin';
+  // Admin preview: pick which doctor's panel to see (?doctor=<id>)
+  const [allDoctors, setAllDoctors] = useState([]);
+  const [viewDoctorId, setViewDoctorId] = useState(() => new URLSearchParams(window.location.search).get('doctor'));
 
   const [appointments, setAppointments] = useState([]);
   const [loading, setLoading]           = useState(true);
@@ -82,25 +87,23 @@ const DoctorDashboard = () => {
     const init = async () => {
       setLoading(true);
 
+      // The admin links a doctor profile to this login (admin_link_doctor RPC).
+      // Doctors cannot link themselves; RLS only shows appointments for a linked profile.
       let docRow = null;
-      const { data: byUserId } = await supabase
-        .from('doctors').select('*').eq('user_id', user.id).maybeSingle();
-
-      if (byUserId) {
-        docRow = byUserId;
+      if (isAdmin) {
+        const { data: docs } = await supabase
+          .from('doctors').select('*').eq('is_active', true).order('display_order', { ascending: true });
+        setAllDoctors(docs || []);
+        docRow = (docs || []).find(d => d.id === viewDoctorId) || (docs || [])[0] || null;
       } else {
-        const { data: byEmail } = await supabase
-          .from('doctors').select('*').eq('email', user.email).maybeSingle();
-        if (byEmail) {
-          docRow = byEmail;
-          await supabase.from('doctors').update({ user_id: user.id }).eq('id', byEmail.id);
-        }
+        const { data } = await supabase
+          .from('doctors').select('*').eq('user_id', user.id).maybeSingle();
+        docRow = data;
       }
 
-      setDoctorRecord(docRow);
-
-      const nameToSearch = docRow?.name || profile?.full_name || null;
-      if (!nameToSearch) { setLoading(false); return; }
+      setDoctorRecord(docRow ?? null);
+      if (!docRow) { setLoading(false); return; }
+      const nameToSearch = docRow.name;
 
       const { data, error } = await supabase
         .from('appointments')
@@ -113,7 +116,14 @@ const DoctorDashboard = () => {
     };
 
     init();
-  }, [user?.id, authLoading]);
+  }, [user?.id, authLoading, isAdmin, viewDoctorId]);
+
+  const switchDoctor = (id) => {
+    setViewDoctorId(id);
+    const url = new URL(window.location.href);
+    url.searchParams.set('doctor', id);
+    window.history.replaceState(null, '', url);
+  };
 
   // ── updateStatus: DB update + WA confirmation ─────────────
   const updateStatus = async (id, status) => {
@@ -157,7 +167,7 @@ const DoctorDashboard = () => {
     return { error: null };
   };
 
-  const doctorName = doctorRecord?.name || profile?.full_name || '';
+  const doctorName = doctorRecord?.name || '';
 
   const today = (() => {
     const d  = new Date();
@@ -307,6 +317,24 @@ const DoctorDashboard = () => {
         </div>
       </nav>
 
+      {isAdmin && (
+        <div className="bg-haldi-light border-b border-haldi px-4 py-2.5 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-ink">
+          <Eye size={16} aria-hidden="true" />
+          <span className="font-semibold">Admin preview — this is what the doctor sees.</span>
+          <label className="flex items-center gap-2">
+            <span>Viewing as</span>
+            <select
+              value={doctorRecord?.id || ''}
+              onChange={e => switchDoctor(e.target.value)}
+              className="border border-ink/30 rounded-lg px-2 py-1 bg-white text-sm font-semibold"
+            >
+              {allDoctors.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}
+            </select>
+          </label>
+          <a href="/admin-dashboard" className="ml-auto font-semibold underline">Back to admin panel</a>
+        </div>
+      )}
+
       <div className="max-w-7xl mx-auto px-4 py-8">
 
         {loading && (
@@ -386,6 +414,12 @@ const DoctorDashboard = () => {
                       {appointments.length === 0 && doctorRecord && (
                         <p className="text-xs text-slate-400 mt-2">
                           Appointments booked with <span className="font-semibold text-emerald-700">{doctorRecord.name}</span> will appear here.
+                        </p>
+                      )}
+                      {!doctorRecord && (
+                        <p className="text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded-xl p-3 mt-4 max-w-md mx-auto">
+                          Your login is not linked to a doctor profile yet. Ask the clinic admin to open
+                          Admin → Doctors → "Link account" and enter this e-mail: <strong>{user?.email}</strong>
                         </p>
                       )}
                     </div>
@@ -480,6 +514,7 @@ const DoctorDashboard = () => {
                             <p className="text-sm text-amber-900">{selectedAppt.notes}</p>
                           </div>
                         )}
+                        <PatientPrakritiLink patientId={selectedAppt.patient_id} />
                         <div className="flex gap-3 pt-2">
                           {selectedAppt.status === 'pending' && (
                             <>

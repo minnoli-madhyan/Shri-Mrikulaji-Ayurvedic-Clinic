@@ -2,10 +2,12 @@
 // ADDED: Manage Products tab — full CRUD (add, edit, toggle active, delete)
 // ADDED: Orders tab — view all customer orders with user details and address
 // ADDED: Manage Services tab — full CRUD with bilingual (EN/HI) support
+// ADDED: Prakriti Reports tab — patients' saved Prakriti Check reports (components/admin/PrakritiReportsPanel)
 
-import React, { useState } from 'react';
-import { Leaf, Calendar, Clock, Users, CheckCircle, XCircle, Bell, LogOut, Search, TrendingUp, Activity, Star, Stethoscope, PieChart, Trash2, Eye, Package, Plus, Edit2, ToggleLeft, ToggleRight, X, ShoppingBag, MapPin, Phone, User, MessageSquare, Mail, MailOpen, Wrench, BookOpen } from 'lucide-react';
+import React, { useCallback, useEffect, useState } from 'react';
+import { Leaf, Calendar, Clock, Users, CheckCircle, XCircle, Bell, LogOut, Search, TrendingUp, Activity, Star, Stethoscope, PieChart, Trash2, Eye, Package, Plus, Edit2, ToggleLeft, ToggleRight, X, ShoppingBag, MapPin, Phone, User, MessageSquare, Mail, MailOpen, Wrench, BookOpen, ClipboardList } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { supabase } from '../lib/supabase';
 import { useAllAppointments } from '../hooks/useAppointments';
 import { useAdminDoctors } from '../hooks/useDoctors';
 import { useAdminProducts, useOrders } from '../hooks/useProducts';
@@ -16,6 +18,9 @@ import { useAdminBlogs } from '../hooks/useBlogs';
 import BlogModal from '../components/admin/BlogModal';
 import { getImageUrl } from '../lib/blogStorage';
 import { uploadProductImage, deleteProductImage, getProductImageUrl } from '../lib/productStorage';
+import PrakritiReportsPanel from '../components/admin/PrakritiReportsPanel';
+import SignupsPanel from '../components/admin/SignupsPanel';
+import { countCloudReports } from '../features/prakriti/cloud';
 
 // Small inline component to render blog thumbnail in table
 const BlogThumb = ({ path }) => {
@@ -244,9 +249,9 @@ const ProductModal = ({ initial, onSave, onClose, saving }) => {
 
 // ── Main AdminDashboard ───────────────────────────────────────
 const AdminDashboard = () => {
-  const { profile, signOut } = useAuth();
+  const { profile, signOut, isAdmin } = useAuth();
   const { appointments, loading: apptLoading, updateStatus, deleteAppointment } = useAllAppointments();
-  const { doctors, loading: docLoading, addDoctor, updateDoctor, deleteDoctor, toggleActive, linkDoctorToUser, fetchDoctorProfiles } = useAdminDoctors();
+  const { doctors, loading: docLoading, addDoctor, updateDoctor, deleteDoctor, toggleActive, linkDoctorByEmail, unlinkDoctor } = useAdminDoctors();
   const { products, loading: prodLoading, addProduct, updateProduct, deleteProduct } = useAdminProducts();
   const { orders, loading: ordersLoading, updateOrderStatus } = useOrders();
   const { messages, loading: msgLoading, markRead, deleteMessage } = useContactMessages();
@@ -258,9 +263,30 @@ const AdminDashboard = () => {
   const [notifOpen, setNotifOpen]       = useState(false);
   const [selectedAppt, setSelectedAppt] = useState(null);
   const [linkModal, setLinkModal]       = useState(null);
-  const [doctorProfiles, setDoctorProfiles] = useState([]);
+  const [linkEmail, setLinkEmail]       = useState('');
+  const [linkError, setLinkError]       = useState('');
   const [linkLoading, setLinkLoading]   = useState(false);
   const [linkSuccess, setLinkSuccess]   = useState(null);
+
+  // Prakriti reports: total for the sidebar + overview (null = not available, e.g. migration not run)
+  const [prakritiCount, setPrakritiCount] = useState(null);
+  const [prakritiNonce, setPrakritiNonce] = useState(0);
+  useEffect(() => {
+    let off = false;
+    countCloudReports().then(({ data, error }) => { if (!off) setPrakritiCount(error ? null : data); });
+    return () => { off = true; };
+  }, [prakritiNonce]);
+  const refreshPrakritiCount = useCallback(() => setPrakritiNonce(n => n + 1), []);
+
+  // Sign-ups: total accounts for the sidebar + overview (null = RPC not set up yet)
+  const [signupCount, setSignupCount] = useState(null);
+  useEffect(() => {
+    let off = false;
+    supabase.rpc('admin_list_users', { p_limit: 1, p_offset: 0, p_search: null }).then(({ data, error }) => {
+      if (!off) setSignupCount(error ? null : Number(data?.[0]?.total_count ?? 0));
+    });
+    return () => { off = true; };
+  }, []);
 
   // Products state
   const [productModal, setProductModal] = useState(null); // null | 'add' | { ...product }
@@ -301,29 +327,53 @@ const AdminDashboard = () => {
     color: 'from-emerald-600 to-emerald-800', avatar_url: '', is_active: true,
   });
 
-  const openLinkModal = async (doc) => {
+  const openLinkModal = (doc) => {
     setLinkModal({ doctorId: doc.id, doctorName: doc.name, currentUserId: doc.user_id });
     setLinkSuccess(null);
-    const { data } = await fetchDoctorProfiles();
-    setDoctorProfiles(data || []);
+    setLinkError('');
+    setLinkEmail('');
   };
 
-  const handleLinkAccount = async (userId) => {
+  const handleLinkAccount = async (e) => {
+    e?.preventDefault();
+    if (!linkModal || !linkEmail.trim()) return;
+    setLinkLoading(true);
+    setLinkError('');
+    const { data, error } = await linkDoctorByEmail(linkModal.doctorId, linkEmail.trim());
+    setLinkLoading(false);
+    if (error) { setLinkError(error.message); return; }
+    setLinkSuccess(`Linked to ${data?.full_name || data?.email || linkEmail.trim()}. They now have doctor access.`);
+    setTimeout(() => setLinkModal(null), 1800);
+  };
+
+  const handleUnlinkAccount = async () => {
     if (!linkModal) return;
     setLinkLoading(true);
-    const { error } = await linkDoctorToUser(linkModal.doctorId, userId);
+    const { error } = await unlinkDoctor(linkModal.doctorId);
     setLinkLoading(false);
-    if (!error) { setLinkSuccess('Linked successfully!'); setTimeout(() => setLinkModal(null), 1500); }
+    if (error) { setLinkError(error.message); return; }
+    setLinkSuccess('Unlinked.');
+    setTimeout(() => setLinkModal(null), 1200);
+  };
+
+  // Show why a save failed instead of closing the form as if it worked
+  const reportSaveError = (error) => {
+    if (!error) return false;
+    const m = String(error.message || error);
+    const friendly = /duplicate key|unique/i.test(m) && /slug/i.test(m)
+      ? 'This URL slug is already used by another item. Please change the slug.'
+      : m;
+    window.alert('Could not save: ' + friendly);
+    return true;
   };
 
   const handleSaveProduct = async (data) => {
     setProdSaving(true);
-    if (productModal === 'add') {
-      await addProduct(data);
-    } else {
-      await updateProduct(productModal.id, data);
-    }
+    const res = productModal === 'add'
+      ? await addProduct(data)
+      : await updateProduct(productModal.id, data);
     setProdSaving(false);
+    if (reportSaveError(res?.error)) return;
     setProductModal(null);
   };
 
@@ -338,12 +388,11 @@ const AdminDashboard = () => {
 
   const handleSaveService = async (data) => {
     setSvcSaving(true);
-    if (serviceModal === 'add') {
-      await addService(data);
-    } else {
-      await updateService(serviceModal.id, data);
-    }
+    const res = serviceModal === 'add'
+      ? await addService(data)
+      : await updateService(serviceModal.id, data);
     setSvcSaving(false);
+    if (reportSaveError(res?.error)) return;
     setServiceModal(null);
   };
 
@@ -359,12 +408,11 @@ const AdminDashboard = () => {
   // ── Blog handlers ────────────────────────────────────────────
   const handleSaveBlog = async (data) => {
     setBlogSaving(true);
-    if (blogModal === 'add') {
-      await addBlog(data);
-    } else {
-      await updateBlog(blogModal.id, data);
-    }
+    const res = blogModal === 'add'
+      ? await addBlog(data)
+      : await updateBlog(blogModal.id, data);
     setBlogSaving(false);
+    if (reportSaveError(res?.error)) return;
     setBlogModal(null);
   };
 
@@ -423,12 +471,11 @@ const AdminDashboard = () => {
     if (!doctorForm.name.trim()) return;
     setDoctorSaving(true);
     const payload = { ...doctorForm, rating: doctorForm.rating ? parseFloat(doctorForm.rating) : null };
-    if (doctorModal.mode === 'edit') {
-      await updateDoctor(doctorModal.doc.id, payload);
-    } else {
-      await addDoctor(payload);
-    }
+    const res = doctorModal.mode === 'edit'
+      ? await updateDoctor(doctorModal.doc.id, payload)
+      : await addDoctor(payload);
     setDoctorSaving(false);
+    if (reportSaveError(res?.error)) return;
     setDoctorModal(null);
   };
 
@@ -478,6 +525,8 @@ const AdminDashboard = () => {
     { key: 'messages',     label: 'Messages',     icon: MessageSquare, badge: messages.filter(m => !m.is_read).length },
     { key: 'services',     label: 'Services',     icon: Wrench },
     { key: 'blogs',        label: 'Blogs',        icon: BookOpen },
+    { key: 'signups',      label: 'Sign-ups',     icon: Users, count: signupCount },
+    { key: 'prakriti',     label: 'Prakriti Reports', icon: ClipboardList, count: prakritiCount },
   ];
 
   const adminInitials = profile?.full_name
@@ -496,6 +545,9 @@ const AdminDashboard = () => {
           </div>
         </div>
         <div className="flex items-center gap-3">
+          <a href="/doctor-dashboard" className="flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-lg hover:bg-slate-800 transition-colors" title="See the doctor panel as a doctor sees it">
+            <Stethoscope size={16} /> <span className="hidden sm:inline">Doctor view</span>
+          </a>
           <div className="relative">
             <button onClick={() => setNotifOpen(!notifOpen)} className="relative p-2 hover:bg-slate-800 rounded-lg transition-colors">
               <Bell size={20} />
@@ -545,6 +597,9 @@ const AdminDashboard = () => {
                     )}
                   </div>
                   <span className="hidden md:block">{tab.label}</span>
+                  {tab.count != null && (
+                    <span className={`hidden md:inline ml-auto text-xs font-bold px-1.5 rounded-full ${activeTab === tab.key ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500'}`}>{tab.count}</span>
+                  )}
                 </button>
               );
             })}
@@ -574,6 +629,8 @@ const AdminDashboard = () => {
                   { label: 'Pending',               value: stats.pending,  icon: Activity,    gradient: 'from-amber-400 to-amber-600' },
                   { label: 'Completed',             value: stats.completed,icon: CheckCircle, gradient: 'from-teal-500 to-teal-700' },
                   { label: 'Cancelled',             value: stats.cancelled,icon: XCircle,     gradient: 'from-red-400 to-red-600' },
+                  { label: 'Prakriti Reports',      value: prakritiCount ?? '—', icon: ClipboardList, gradient: 'from-lime-600 to-emerald-800' },
+                  { label: 'Sign-ups',              value: signupCount ?? '—', icon: Users, gradient: 'from-sky-600 to-indigo-700' },
                 ].map(stat => {
                   const Icon = stat.icon;
                   return (
@@ -902,6 +959,11 @@ const AdminDashboard = () => {
 
                         {/* Actions */}
                         <div className="flex items-center gap-2 ml-auto">
+                          <button onClick={() => openLinkModal(doc)}
+                            className={`px-3 py-1.5 text-xs font-semibold rounded-lg border transition-all ${doc.user_id ? 'border-emerald-200 text-emerald-700 bg-emerald-50 hover:bg-emerald-100' : 'border-amber-300 text-amber-800 bg-amber-50 hover:bg-amber-100'}`}
+                            title="Link this doctor to a login account">
+                            {doc.user_id ? 'Login linked' : 'Link account'}
+                          </button>
                           <button onClick={() => openDoctorModal('edit', doc)}
                             className="p-2 text-slate-500 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition-all" title="Edit">
                             <Edit2 size={15} />
@@ -1704,6 +1766,13 @@ const AdminDashboard = () => {
           )}
 
 
+          {/* ── PRAKRITI REPORTS ── */}
+          {activeTab === 'signups' && <SignupsPanel />}
+
+          {activeTab === 'prakriti' && (
+            <PrakritiReportsPanel isAdmin={isAdmin} onChanged={refreshPrakritiCount} />
+          )}
+
         </main>
       </div>
 
@@ -1749,26 +1818,39 @@ const AdminDashboard = () => {
               <button onClick={() => setLinkModal(null)} className="text-slate-400 hover:text-slate-600"><XCircle size={22} /></button>
             </div>
             <p className="text-sm text-slate-600 mb-1">Linking: <span className="font-bold text-emerald-700">{linkModal.doctorName}</span></p>
-            <p className="text-xs text-slate-400 mb-4">Select the login account that belongs to this doctor.</p>
+            <p className="text-xs text-slate-500 mb-4">
+              Enter the e-mail the doctor uses to log in to this website. They must have signed up first.
+              Linking gives that login doctor access to this doctor's appointments.
+            </p>
             {linkSuccess ? (
               <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4 text-center">
                 <p className="text-emerald-700 font-bold">✓ {linkSuccess}</p>
               </div>
-            ) : doctorProfiles.length === 0 ? (
-              <div className="text-center py-6 text-slate-400">
-                <p className="text-sm">No doctor-role accounts found.</p>
-              </div>
             ) : (
-              <div className="space-y-2 max-h-60 overflow-y-auto">
-                {doctorProfiles.map(p => (
-                  <button key={p.id} onClick={() => handleLinkAccount(p.id)} disabled={linkLoading}
-                    className={`w-full text-left p-3 rounded-xl border transition-all ${linkModal.currentUserId === p.id ? 'border-emerald-500 bg-emerald-50' : 'border-slate-200 hover:border-emerald-300 hover:bg-slate-50'}`}>
-                    <p className="font-semibold text-slate-800 text-sm">{p.full_name || 'Unnamed'}</p>
-                    <p className="text-xs text-slate-400">{p.email}</p>
-                    {linkModal.currentUserId === p.id && <span className="text-xs text-emerald-600 font-semibold">Currently linked</span>}
+              <form onSubmit={handleLinkAccount} className="space-y-3">
+                <label htmlFor="link-email" className="block text-sm font-semibold text-slate-700">Doctor's login e-mail</label>
+                <input
+                  id="link-email"
+                  type="email"
+                  required
+                  value={linkEmail}
+                  onChange={(e) => { setLinkEmail(e.target.value); setLinkError(''); }}
+                  placeholder="doctor@example.com"
+                  className="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  aria-describedby={linkError ? 'link-error' : undefined}
+                />
+                {linkError && <p id="link-error" role="alert" className="text-sm text-red-600">{linkError}</p>}
+                <button type="submit" disabled={linkLoading || !linkEmail.trim()}
+                  className="w-full py-2.5 rounded-xl bg-emerald-700 text-white text-sm font-bold hover:bg-emerald-800 disabled:opacity-50">
+                  {linkLoading ? 'Linking…' : 'Link account'}
+                </button>
+                {linkModal.currentUserId && (
+                  <button type="button" onClick={handleUnlinkAccount} disabled={linkLoading}
+                    className="w-full py-2 rounded-xl border border-red-200 text-red-600 text-sm font-semibold hover:bg-red-50 disabled:opacity-50">
+                    Unlink current account
                   </button>
-                ))}
-              </div>
+                )}
+              </form>
             )}
             <button onClick={() => setLinkModal(null)} className="mt-4 w-full py-2 text-sm text-slate-500 hover:text-slate-700 font-semibold">Cancel</button>
           </div>

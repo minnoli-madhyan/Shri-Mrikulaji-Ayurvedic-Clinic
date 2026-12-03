@@ -1,83 +1,31 @@
-// src/components/AyurvedicPrincipals.jsx
-import { motion } from "framer-motion";
+// src/components/AyurvedicPrincipals.jsx — theme D2
 import { useTranslation } from "react-i18next";
-
-const cardVariants = {
-  hidden: { opacity: 0, y: 40 },
-  visible: (i) => ({
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.6, delay: i * 0.2 },
-  }),
-};
-
-const icons = ["🛡️", "🌿"];
 
 const AyurvedicPrincipals = () => {
   const { t } = useTranslation();
-  // Translation returns array of card objects
   const cards = t("principles.cards", { returnObjects: true });
 
   return (
-    <section className="bg-[#F2F9F4] py-20 px-6">
-      <div className="max-w-7xl mx-auto">
-
-        {/* Section heading */}
-        <motion.h2
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="text-center text-4xl font-semibold text-primary"
-        >
-          {t("principles.heading")}
-        </motion.h2>
-
-        {/* Shloka */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.7, delay: 0.15 }}
-          className="mt-6 mx-auto max-w-3xl text-center"
-        >
-          <p className="text-lg font-medium text-primary/80 italic leading-relaxed tracking-wide border-l-4 border-primary/30 pl-4 text-right whitespace-pre-line font-devanagari">
+    <section className="bg-paper d2-section border-t-2 border-ink">
+      <div className="d2-x grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] gap-5 md:gap-10 items-start">
+        <div className="flex flex-col gap-3 md:gap-5">
+          <h2 className="d2-h2">{t("principles.heading")}</h2>
+          <p lang="sa" className="font-devanagari text-emerald-700 text-lg md:text-2xl leading-relaxed whitespace-pre-line">
             {t("principles.shloka")}
           </p>
-          <p className="mt-2 text-sm text-gray-500">
-            {t("principles.shlokaTranslation")}
-          </p>
-        </motion.div>
-
-        {/* Cards */}
-        <div className="mt-14 grid grid-cols-1 md:grid-cols-2 gap-8">
-          {Array.isArray(cards) && cards.map((card, i) => (
-            <motion.div
-              key={i}
-              custom={i}
-              variants={cardVariants}
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true }}
-              className="bg-white rounded-2xl shadow-md border border-primary/10 p-8 flex flex-col gap-4 hover:shadow-lg transition-shadow duration-300"
-            >
-              <div className="text-4xl">{icons[i]}</div>
-
-              <h3 className="text-xl font-semibold text-primary leading-snug">
-                {card.titleEn}
-              </h3>
-
-              <p className="text-base font-medium text-primary/60 italic font-devanagari">
-                {card.titleHi}
-              </p>
-
-              <p className="text-gray-600 leading-relaxed text-sm">
-                {card.description}
-              </p>
-            </motion.div>
-          ))}
+          <p className="d2-muted">{t("principles.shlokaTranslation")}</p>
         </div>
 
+        <ol className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-5">
+          {Array.isArray(cards) && cards.map((card, i) => (
+            <li key={i} className="d2-card p-4 md:p-6 grid grid-cols-[auto_1fr] md:flex md:flex-col gap-x-3 gap-y-1 md:gap-3">
+              <span className="font-display text-emerald-700 text-3xl md:text-4xl leading-none row-span-3">0{i + 1}</span>
+              <h3 className="text-ink text-lg md:text-xl font-bold leading-snug">{card.titleEn}</h3>
+              <p className="text-emerald-700 font-semibold" lang="hi">{card.titleHi}</p>
+              <p className="d2-muted leading-relaxed">{card.description}</p>
+            </li>
+          ))}
+        </ol>
       </div>
     </section>
   );

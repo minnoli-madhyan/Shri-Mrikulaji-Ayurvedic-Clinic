@@ -61,6 +61,7 @@ const ServiceModal = ({ initial, onSave, onClose, saving }) => {
   const [error, setError] = useState('');
   const [activeTab, setActiveTab] = useState('en'); // 'en' | 'hi'
 
+  const [slugTouched, setSlugTouched] = useState(false);
   const set = (k, v) => setForm(prev => ({ ...prev, [k]: v }));
 
   // Items helpers
@@ -78,7 +79,8 @@ const ServiceModal = ({ initial, onSave, onClose, saving }) => {
 
   const handleTitleEnChange = (val) => {
     set('title_en', val);
-    if (!isEdit && !form.slug) set('slug', toSlug(val));
+    // Keep the slug in step with the title until the admin edits the slug by hand
+    if (!isEdit && !slugTouched) set('slug', toSlug(val));
   };
 
   const handleSave = () => {
@@ -317,7 +319,7 @@ const ServiceModal = ({ initial, onSave, onClose, saving }) => {
                 <label className={labelCls}>Slug (URL)</label>
                 <input
                   value={form.slug}
-                  onChange={e => set('slug', e.target.value)}
+                  onChange={e => { setSlugTouched(true); set('slug', toSlug(e.target.value)); }}
                   placeholder="womens-health-stri-rog"
                   className={inputCls}
                 />

@@ -1,9 +1,10 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import seo from './scripts/vite-plugin-seo.mjs'
 import { fileURLToPath, URL } from 'node:url'
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), seo()],
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),

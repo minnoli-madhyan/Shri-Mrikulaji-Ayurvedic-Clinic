@@ -1,16 +1,18 @@
 // src/pages/Doctors.jsx
 // Bilingual (English + Hindi) implementation using react-i18next
 // Dynamic DB fields rendered via language-aware helper
+// Theme D2: paper page header, bordered doctor cards, turmeric CTA band
 
-import React, { useRef, useState } from 'react';
+import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Calendar, Star, Award, Clock, Leaf } from 'lucide-react';
-import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import { useGSAP } from '../hooks/useGSAP';
-import { useAuth } from '../context/AuthContext';
-import AuthModal from '../components/AuthModal';
 import { useDoctors } from '../hooks/useDoctors';
+import PageHeader from '../components/PageHeader';
+import AnswerBox from '../components/AnswerBox';
+import { doctorPhoto } from '../lib/doctorPhoto';
+import { useJsonLd } from '../seo/useJsonLd';
+import { doctorsJsonLd } from '../seo/schemas';
 
 /* ─────────────────────────────────────────────────────────────
    Language-aware field helper
@@ -34,9 +36,95 @@ const useLangField = () => {
 };
 
 /* ─────────────────────────────────────────────────────────────
+   Photos & founder
+   Use the photo from the database when one is set; otherwise fall
+   back to the clinic photos shipped with the site (matched by name).
+────────────────────────────────────────────────────────────── */
+const isFounder = (doc) => /founder|संस्थापक/i.test(`${doc?.tag || ''} ${doc?.tag_hi || ''}`);
+
+const parseSpecialties = (raw) => (
+  Array.isArray(raw) ? raw
+    : typeof raw === 'string' ? raw.split(',').map(s => s.trim()).filter(Boolean)
+    : []
+);
+
+/* ─────────────────────────────────────────────────────────────
+   FounderCard — large, full-width card shown first
+────────────────────────────────────────────────────────────── */
+const FounderCard = ({ doc, onBook }) => {
+  const { t, i18n } = useTranslation();
+  const lf = useLangField();
+  const isHindi = i18n.language === 'hi';
+  const specialties = parseSpecialties(isHindi && doc.specialties_hi ? doc.specialties_hi : doc.specialties);
+  const name  = lf(doc, 'name');
+  const photo = doctorPhoto(doc);
+  const availability = lf(doc, 'availability');
+
+  return (
+    // Phones: small photo beside the name, details full width below.
+    // Large screens: tall photo on the left, everything else in the right column.
+    <article className="d2-band grid grid-cols-[96px_minmax(0,1fr)] lg:grid-cols-[320px_minmax(0,1fr)] gap-x-4 gap-y-3 lg:gap-x-10 lg:gap-y-4 p-4 md:p-8 lg:p-10 mb-6 md:mb-10">
+      <div className="w-[96px] lg:w-[320px] aspect-[4/5] rounded-xl lg:rounded-2xl border-[3px] lg:border-4 border-haldi bg-emerald-800 overflow-hidden self-start lg:row-span-6">
+        {photo
+          ? <img src={photo} alt={name} className="w-full h-full object-cover object-top" />
+          : <span className="w-full h-full flex items-center justify-center font-display text-3xl lg:text-6xl">{doc.initials}</span>}
+      </div>
+
+      <div className="flex flex-col gap-1.5 lg:gap-3 min-w-0 self-center lg:self-auto">
+        {lf(doc, 'tag') && (
+          <span className="self-start bg-haldi text-ink text-xs lg:text-sm font-bold px-2.5 py-0.5 lg:px-3 lg:py-1 rounded-md">{lf(doc, 'tag')}</span>
+        )}
+        <h2 className="text-[1.6rem] md:text-5xl lg:text-6xl leading-[1.05]">{name}</h2>
+        <p className="text-emerald-100 text-sm md:text-xl font-semibold">{lf(doc, 'specialty')}</p>
+      </div>
+
+      <div className="col-span-2 lg:col-span-1 lg:col-start-2 flex flex-col gap-3 lg:gap-4 min-w-0">
+        <dl className="flex flex-wrap gap-x-8 lg:gap-x-10 gap-y-2 border-y border-white/20 py-3 lg:py-4">
+          {[
+            { label: t('doctorsPage.card.experience'), value: lf(doc, 'experience') },
+            { label: t('doctorsPage.card.patients'),   value: lf(doc, 'patients_treated') },
+          ].filter(s => s.value).map(s => (
+            <div key={s.label} className="flex flex-col-reverse">
+              <dt className="text-emerald-100 text-xs lg:text-sm font-bold uppercase tracking-wide mt-1">{s.label}</dt>
+              <dd className="font-display text-haldi text-2xl md:text-4xl leading-none">{s.value}</dd>
+            </div>
+          ))}
+        </dl>
+
+        {lf(doc, 'bio') && <p className="text-white/90 text-[15px] md:text-lg leading-relaxed max-w-3xl">{lf(doc, 'bio')}</p>}
+
+        {specialties.length > 0 && (
+          <ul className="flex flex-wrap gap-2" aria-label={t('doctorsPage.card.specialties')}>
+            {specialties.map((s, i) => (
+              <li key={i} className="bg-paper text-ink text-xs md:text-sm font-semibold px-2.5 py-1 rounded-md">{s}</li>
+            ))}
+          </ul>
+        )}
+
+        {availability && (
+          <p className="flex items-start gap-2 text-white/90 text-sm md:text-base">
+            <Clock size={18} className="text-haldi shrink-0 mt-0.5" aria-hidden="true" />
+            <span><strong>{t('doctorsPage.card.available')}:</strong> {availability}</span>
+          </p>
+        )}
+
+        <button
+          type="button"
+          onClick={() => onBook(doc.name)}
+          aria-label={`${t('doctorsPage.card.bookButton')} — ${name}`}
+          className="d2-btn-haldi w-full sm:w-auto sm:self-start md:text-lg mt-1"
+        >
+          <Calendar size={20} aria-hidden="true" /> {t('doctorsPage.card.bookButton')}
+        </button>
+      </div>
+    </article>
+  );
+};
+
+/* ─────────────────────────────────────────────────────────────
    DoctorCard
 ────────────────────────────────────────────────────────────── */
-const DoctorCard = ({ doc, index, onBook }) => {
+const DoctorCard = ({ doc, onBook }) => {
   const { t } = useTranslation();
   const lf = useLangField();
 
@@ -63,93 +151,85 @@ const DoctorCard = ({ doc, index, onBook }) => {
   const displayAvailability = lf(doc, 'availability');
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 40 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.6, delay: index * 0.15 }}
-      className="bg-white rounded-[2rem] shadow-xl border border-emerald-50 overflow-hidden hover:shadow-2xl hover:-translate-y-1 transition-all duration-500"
-    >
+    <article className="d2-card flex flex-col overflow-hidden">
       {/* Card Header */}
-      <div className={`bg-gradient-to-br ${doc.color || 'from-emerald-600 to-emerald-800'} p-8 relative overflow-hidden`}>
-        <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -translate-y-1/2 translate-x-1/2" />
-        <div className="flex items-end gap-5 relative z-10">
-          <div className="w-24 h-24 rounded-2xl border-4 border-white/30 shadow-xl shrink-0 bg-white/20 flex items-center justify-center overflow-hidden">
-            {doc.avatar_url
-              ? <img src={doc.avatar_url} alt={displayName} className="w-full h-full object-cover" />
-              : <span className="text-white font-bold text-2xl">{doc.initials}</span>
-            }
-          </div>
-          <div>
-            <span className="inline-block bg-white/20 border border-white/30 text-white text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-full mb-2">
+      <div className="flex items-start gap-3 md:gap-4 p-4 md:p-6">
+        <div className="w-[72px] h-[88px] md:w-24 md:h-28 rounded-xl border-[3px] border-haldi shrink-0 bg-emerald-700 flex items-center justify-center overflow-hidden">
+          {doctorPhoto(doc)
+            ? <img src={doctorPhoto(doc)} alt={displayName} loading="lazy" className="w-full h-full object-cover object-top" />
+            : <span className="font-display text-white text-3xl">{doc.initials}</span>
+          }
+        </div>
+        <div className="min-w-0">
+          {displayTag && (
+            <span className="inline-block bg-emerald-700 text-white text-xs font-bold px-2.5 py-1 rounded-md mb-2">
               {displayTag}
             </span>
-            <h3 className="text-xl font-bold text-white leading-tight">{displayName}</h3>
-            <p className="text-white/70 text-sm font-medium">{displaySpecialty}</p>
-          </div>
+          )}
+          <h3 className="font-display text-ink text-2xl leading-tight">{displayName}</h3>
+          <p className="text-emerald-700 font-semibold text-base mt-0.5">{displaySpecialty}</p>
         </div>
       </div>
 
       {/* Stats Row */}
-      <div className="grid grid-cols-3 border-b border-emerald-50">
+      <dl className="grid grid-cols-3 border-y-2 border-ink">
         {[
           { label: t('doctorsPage.card.experience'), value: displayExperience },
           { label: t('doctorsPage.card.patients'),   value: displayPatients },
           { label: t('doctorsPage.card.rating'),     value: `★ ${doc.rating ?? '5.0'}` },
         ].map(s => (
-          <div key={s.label} className="text-center py-4 border-r last:border-r-0 border-emerald-50">
-            <p className="text-emerald-800 font-black text-lg leading-none">{s.value || '—'}</p>
-            <p className="text-slate-400 text-[11px] uppercase tracking-wider mt-1">{s.label}</p>
+          <div key={s.label} className="text-center px-1.5 py-2 md:px-2 md:py-3 border-r-2 last:border-r-0 border-ink flex flex-col-reverse">
+            <dt className="d2-muted text-xs font-bold uppercase tracking-wide mt-1">{s.label}</dt>
+            <dd className="font-display text-ink text-xl leading-none">{s.value || '—'}</dd>
           </div>
         ))}
-      </div>
+      </dl>
 
       {/* Body */}
-      <div className="p-6 space-y-5">
-        <p className="text-slate-500 text-sm leading-relaxed">{displayBio}</p>
+      <div className="p-4 md:p-6 flex flex-col gap-3 md:gap-5 flex-1">
+        {displayBio && <p className="text-[#3A362F] text-base leading-relaxed">{displayBio}</p>}
 
         {/* Specialties */}
         {specialties.length > 0 && (
           <div>
-            <p className="text-xs font-bold uppercase tracking-widest text-emerald-700 mb-2">
+            <p className="d2-kicker mb-2">
               {t('doctorsPage.card.specialties')}
             </p>
-            <div className="flex flex-wrap gap-2">
+            <ul className="flex flex-wrap gap-2">
               {specialties.map((s, i) => (
-                <span
+                <li
                   key={i}
-                  className="bg-emerald-50 border border-emerald-100 text-emerald-700 text-xs font-semibold px-3 py-1 rounded-full"
+                  className="border-2 border-ink/25 text-ink text-sm font-semibold px-2.5 py-1 rounded-md"
                 >
                   {s}
-                </span>
+                </li>
               ))}
-            </div>
+            </ul>
           </div>
         )}
 
         {/* Availability */}
         {displayAvailability && (
-          <div className="flex items-start gap-2 text-slate-500 text-sm bg-slate-50 rounded-xl px-4 py-3">
-            <Clock size={15} className="text-emerald-600 shrink-0 mt-0.5" />
+          <div className="flex items-start gap-2 text-ink text-base">
+            <Clock size={18} className="text-emerald-700 shrink-0 mt-0.5" aria-hidden="true" />
             <span>
-              <strong className="text-slate-700">{t('doctorsPage.card.available')}:</strong>{' '}
+              <strong>{t('doctorsPage.card.available')}:</strong>{' '}
               {displayAvailability}
             </span>
           </div>
         )}
 
         {/* Book Button */}
-        <div className="flex items-center justify-center pt-2 border-t border-emerald-50">
-          <button
-            onClick={() => onBook(doc.name)} // always pass English name for URL/DB compatibility
-            aria-label={`${t('doctorsPage.card.bookButton')} — ${displayName}`}
-            className="flex items-center gap-2 bg-emerald-700 text-white text-sm font-bold px-5 py-2.5 rounded-full hover:bg-emerald-800 transition-colors shadow-md"
-          >
-            <Calendar size={15} /> {t('doctorsPage.card.bookButton')}
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={() => onBook(doc.name)} // always pass English name for URL/DB compatibility
+          aria-label={`${t('doctorsPage.card.bookButton')} — ${displayName}`}
+          className="d2-btn-dark w-full mt-auto"
+        >
+          <Calendar size={18} aria-hidden="true" /> {t('doctorsPage.card.bookButton')}
+        </button>
       </div>
-    </motion.div>
+    </article>
   );
 };
 
@@ -157,12 +237,20 @@ const DoctorCard = ({ doc, index, onBook }) => {
    Skeleton loader
 ────────────────────────────────────────────────────────────── */
 const DoctorSkeleton = () => (
-  <div className="bg-white rounded-[2rem] shadow-xl border border-emerald-50 overflow-hidden animate-pulse">
-    <div className="h-48 bg-emerald-100" />
+  <div className="d2-card overflow-hidden animate-pulse" aria-hidden="true">
+    <div className="flex gap-4 p-6">
+      <div className="w-24 h-28 rounded-xl bg-ink/10" />
+      <div className="flex-1 space-y-3 pt-2">
+        <div className="h-4 bg-ink/10 rounded w-1/3" />
+        <div className="h-6 bg-ink/10 rounded w-3/4" />
+        <div className="h-4 bg-ink/10 rounded w-1/2" />
+      </div>
+    </div>
+    <div className="h-16 border-y-2 border-ink/10" />
     <div className="p-6 space-y-3">
-      <div className="h-4 bg-slate-100 rounded-full w-3/4" />
-      <div className="h-4 bg-slate-100 rounded-full w-1/2" />
-      <div className="h-4 bg-slate-100 rounded-full w-2/3" />
+      <div className="h-4 bg-ink/10 rounded w-full" />
+      <div className="h-4 bg-ink/10 rounded w-2/3" />
+      <div className="h-12 bg-ink/10 rounded-xl w-full mt-4" />
     </div>
   </div>
 );
@@ -171,129 +259,110 @@ const DoctorSkeleton = () => (
    Doctors Page
 ────────────────────────────────────────────────────────────── */
 const Doctors = () => {
-  const heroRef  = useRef(null);
   const navigate = useNavigate();
-  const { user } = useAuth();
-  const [authOpen, setAuthOpen] = useState(false);
   const { doctors, loading }    = useDoctors();
+  const activeDoctors = doctors.filter(d => d.is_active !== false);
+  // Founder (tag "Founder"), else the first doctor by display order
+  const founder       = activeDoctors.find(isFounder) || activeDoctors[0] || null;
+  const otherDoctors  = activeDoctors.filter(d => d !== founder);
+  // SEO: the Vaidyas as structured data (English fields, founder first)
+  useJsonLd('doctors', doctorsJsonLd(founder ? [founder, ...otherDoctors] : otherDoctors, doctorPhoto));
   const { t }                   = useTranslation();
 
   const handleBook = (doctorName) => {
-    if (!user) {
-      setAuthOpen(true);
-    } else {
-      navigate(`/appointment${doctorName ? `?doctor=${encodeURIComponent(doctorName)}` : ''}`);
-    }
+    navigate(`/appointment${doctorName ? `?doctor=${encodeURIComponent(doctorName)}` : ''}`);
   };
 
-  useGSAP((gsap) => {
-    if (!heroRef.current) return;
-    gsap.fromTo(
-      heroRef.current.querySelectorAll('.doc-hero-el'),
-      { y: 50, opacity: 0 },
-      { y: 0, opacity: 1, stagger: 0.2, duration: 0.8, ease: 'power3.out', delay: 0.2 }
-    );
-  }, []);
-
   return (
-    <div className="page-container">
+    <div className="min-h-screen bg-paper text-ink">
 
-      {/* ── Hero ── */}
-      <header ref={heroRef} className="relative pt-32 pb-20 bg-emerald-900 text-white overflow-hidden">
-        <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute top-0 left-0 w-96 h-96 bg-emerald-400 rounded-full blur-[120px] opacity-20 -translate-x-1/2 -translate-y-1/2" />
-          <div className="absolute bottom-0 right-0 w-96 h-96 bg-teal-300 rounded-full blur-[120px] opacity-10 translate-x-1/2 translate-y-1/2" />
-        </div>
-        <div className="max-w-7xl mx-auto px-4 relative z-10 text-center">
-          <span
-            className="doc-hero-el inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-800/60 border border-emerald-600 text-emerald-200 text-sm font-semibold mb-6"
-            style={{ opacity: 0 }}
-          >
-            <Leaf size={14} /> {t('doctorsPage.hero.badge')}
-          </span>
-          <h1
-            className="doc-hero-el text-5xl md:text-6xl font-serif font-bold mb-6 tracking-tight"
-            style={{ opacity: 0 }}
-          >
-            {t('doctorsPage.hero.title')}
-          </h1>
-          <p
-            className="doc-hero-el text-emerald-100/80 max-w-2xl mx-auto text-lg leading-relaxed"
-            style={{ opacity: 0 }}
-          >
-            {t('doctorsPage.hero.subtitle')}
-          </p>
-        </div>
-      </header>
+      {/* ── Page header ── */}
+      <PageHeader
+        badge={<><Leaf size={14} aria-hidden="true" /> {t('doctorsPage.hero.badge')}</>}
+        title={t('doctorsPage.hero.title')}
+        subtitle={t('doctorsPage.hero.subtitle')}
+      />
+      <AnswerBox prefix="doctorsPage" />
 
-      {/* ── Trust Bar ── */}
-      <div className="bg-emerald-50 border-b border-emerald-100 py-5">
-        <div className="max-w-4xl mx-auto px-4 flex flex-wrap justify-center gap-8 text-sm text-emerald-800">
+      {/* ── Trust facts ── */}
+      <div className="d2-x pt-8 md:pt-10">
+        {/* gap-[2px] over an ink background draws even 2px dividers at every column count */}
+        <ul className="grid grid-cols-2 lg:grid-cols-4 gap-[2px] bg-ink border-2 border-ink rounded-xl overflow-hidden">
           {[
             { icon: Star,    key: 'patients'   },
             { icon: Award,   key: 'affiliated' },
             { icon: Clock,   key: 'service'    },
             { icon: Leaf,    key: 'natural'    },
-          ].map(({ icon: Icon, key }) => (
-            <div key={key} className="flex items-center gap-2 font-semibold">
-              <Icon size={16} className="text-emerald-600" />
-              {t(`doctorsPage.trustBar.${key}`)}
-            </div>
-          ))}
-        </div>
+          ].map((item) => {
+            const Icon = item.icon;
+            return (
+              <li key={item.key} className="bg-paper flex items-center gap-2.5 px-4 py-3.5 font-bold text-ink text-base">
+                <Icon size={18} className="text-emerald-700 shrink-0" aria-hidden="true" />
+                {t(`doctorsPage.trustBar.${item.key}`)}
+              </li>
+            );
+          })}
+        </ul>
       </div>
 
       {/* ── Doctor Cards ── */}
-      <main className="max-w-7xl mx-auto px-4 py-20" aria-label={t('doctorsPage.section.heading')}>
-        <div className="text-center mb-16">
-          <h2 className="text-3xl md:text-4xl font-serif font-bold text-emerald-900 mb-4">
+      <main className="d2-x d2-section" aria-label={t('doctorsPage.section.heading')}>
+        <div className="mb-7 max-w-3xl">
+          <h2 className="text-ink text-4xl md:text-[2.75rem] leading-tight">
             {t('doctorsPage.section.heading')}
           </h2>
-          <div className="h-1 w-20 bg-emerald-600 mx-auto rounded-full mb-4" />
-          <p className="text-slate-500 max-w-xl mx-auto">
+          <p className="d2-lead mt-2">
             {t('doctorsPage.section.subtext')}
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        {/* Founder first, large */}
+        {!loading && founder && <FounderCard doc={founder} onBook={handleBook} />}
+
+        <div
+          className={`grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-6 ${otherDoctors.length > 2 ? 'xl:grid-cols-3' : ''}`}
+          aria-busy={loading}
+        >
           {loading
             ? Array.from({ length: 3 }).map((_, i) => <DoctorSkeleton key={i} />)
-            : doctors
-                .filter(d => d.is_active !== false)
-                .map((doc, i) => (
-                  <DoctorCard key={doc.id} doc={doc} index={i} onBook={handleBook} />
-                ))
+            : otherDoctors.map((doc) => (
+                <DoctorCard key={doc.id} doc={doc} onBook={handleBook} />
+              ))
           }
         </div>
+        {loading && <p className="sr-only" role="status">{t('doctorsPage.loading.cards')}</p>}
       </main>
 
-      {/* ── Bottom CTA ── */}
-      <section className="bg-emerald-900 py-20 text-white text-center">
-        <div className="max-w-2xl mx-auto px-4">
-          <h2 className="text-3xl font-serif font-bold mb-4">
-            {t('doctorsPage.cta.heading')}
-          </h2>
-          <p className="text-emerald-200/70 mb-8">
-            {t('doctorsPage.cta.subtext')}
-          </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <button
-              onClick={() => handleBook(null)}
-              className="inline-flex items-center justify-center gap-2 bg-white text-emerald-900 font-bold px-8 py-4 rounded-full hover:bg-emerald-50 transition-colors shadow-lg"
-            >
-              <Calendar size={18} /> {t('doctorsPage.cta.bookButton')}
-            </button>
-            <Link
-              to="/contact"
-              className="inline-flex items-center justify-center gap-2 border-2 border-white/40 text-white font-bold px-8 py-4 rounded-full hover:bg-white/10 transition-colors"
-            >
-              {t('doctorsPage.cta.contactButton')}
-            </Link>
+      {/* ── Bottom CTA (turmeric band, same pattern as ContactCTA) ── */}
+      <section className="bg-paper pb-14 md:pb-20">
+        <div className="d2-x">
+          <div className="bg-haldi border-2 border-ink rounded-2xl p-7 md:p-10 flex flex-col lg:flex-row lg:items-center gap-6">
+            <div className="flex flex-col gap-2">
+              <h2 className="text-ink text-3xl md:text-[2.6rem] leading-tight">
+                {t('doctorsPage.cta.heading')}
+              </h2>
+              <p className="text-ink/80 text-lg">
+                {t('doctorsPage.cta.subtext')}
+              </p>
+            </div>
+            <div className="lg:ml-auto flex flex-col sm:flex-row gap-3">
+              <button
+                type="button"
+                onClick={() => handleBook(null)}
+                className="d2-btn-dark text-lg"
+              >
+                <Calendar size={20} aria-hidden="true" /> {t('doctorsPage.cta.bookButton')}
+              </button>
+              <Link
+                to="/contact"
+                className="d2-btn-outline text-lg"
+              >
+                {t('doctorsPage.cta.contactButton')}
+              </Link>
+            </div>
           </div>
         </div>
       </section>
-
-      <AuthModal isOpen={authOpen} onClose={() => setAuthOpen(false)} />
     </div>
   );
 };

@@ -27,14 +27,15 @@ export const AuthProvider = ({ children }) => {
   };
 
   /* ── Redirect based on role ─────────────────────────────────────────────
-       Patients  → /  (homepage)
+       Patients  → stay on the current page
        Doctors   → /doctor-dashboard
        Admins    → /admin-dashboard
   */
   const redirectByRole = (role) => {
     if (role === 'admin')  { navigate('/admin-dashboard',  { replace: true }); return; }
     if (role === 'doctor') { navigate('/doctor-dashboard', { replace: true }); return; }
-    navigate('/', { replace: true });
+    // Patients stay where they are, so a login started from the cart or the
+    // booking page continues there instead of jumping to the homepage.
   };
 
   useEffect(() => {

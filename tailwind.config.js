@@ -8,6 +8,28 @@ export default {
   theme: {
   	extend: {
   		colors: {
+  			// Theme D2 ("Bold, English-first"). The site uses `emerald-*` in ~700 places,
+  			// so the brand green is applied by redefining that scale around #1E5B3A.
+  			emerald: {
+  				50: '#EEF6F1',
+  				100: '#D5EADC',
+  				200: '#AED5BC',
+  				300: '#7FBA96',
+  				400: '#4E9A6E',
+  				500: '#2F7D52',
+  				600: '#256B45',
+  				700: '#1E5B3A',
+  				800: '#184A30',
+  				900: '#133A26',
+  				950: '#0B2417'
+  			},
+  			haldi: {
+  				DEFAULT: '#E8A317',
+  				light: '#FBE7B5',
+  				dark: '#C2850C'
+  			},
+  			ink: '#1C1A17',
+  			paper: '#FFFBF2',
   			primary: {
   				DEFAULT: 'hsl(var(--primary))',
   				foreground: 'hsl(var(--primary-foreground))'
@@ -50,6 +72,11 @@ export default {
   				'4': 'hsl(var(--chart-4))',
   				'5': 'hsl(var(--chart-5))'
   			}
+  		},
+  		fontFamily: {
+  			sans: ['Mukta', 'Noto Sans Devanagari', 'system-ui', 'sans-serif'],
+  			serif: ['"Rozha One"', 'Georgia', 'serif'],
+  			display: ['"Rozha One"', 'Georgia', 'serif']
   		},
   		borderRadius: {
   			lg: 'var(--radius)',

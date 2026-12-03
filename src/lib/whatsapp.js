@@ -64,11 +64,11 @@ export const sendOrderConfirmation = (phone, { patientName, orderId, total }) =>
 export const sendOrderTracking = (phone, { orderId, status }) =>
   sendWhatsApp('order_tracking', phone, { orderId, status });
 
-// ── Admin alert helpers (server forces the clinic number) ──────────
-export const sendAdminOrderAlert = ({ customerName, phone, orderId, items, total }) => {
-  return sendWhatsApp('admin_order_alert', ADMIN_PLACEHOLDER, { customerName, phone, orderId, items, total });
-};
+// ── Admin alert helpers ─────────────────────────────────────────
+// The server ignores any text we could send and rebuilds the alert from the
+// real row, so we only pass what it needs to find that row.
+export const sendAdminOrderAlert = ({ orderId }) =>
+  sendWhatsApp('admin_order_alert', ADMIN_PLACEHOLDER, { orderId });
 
-export const sendAdminApptAlert = ({ patientName, phone, doctorName, dateTime }) => {
-  return sendWhatsApp('admin_appt_alert', ADMIN_PLACEHOLDER, { patientName, phone, doctorName, dateTime });
-};
+export const sendAdminApptAlert = ({ phone }) =>
+  sendWhatsApp('admin_appt_alert', ADMIN_PLACEHOLDER, { phone });

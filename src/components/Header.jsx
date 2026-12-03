@@ -1,40 +1,39 @@
-// src/components/Header.jsx
-// Fully i18n-enabled header with LanguageSwitcher
+// src/components/Header.jsx — theme D2
+// Logo on the left, the five main links centred, language switch on the right.
+// Account, cart and secondary links live in the footer.
 
 import React, { useEffect, useRef, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion as Motion, AnimatePresence } from "framer-motion";
 import { Link, useLocation } from "react-router-dom";
-import { ShoppingCart, LogOut, LayoutDashboard } from "lucide-react";
+import { Menu, X, ShoppingCart, User, LogOut, LayoutDashboard, CalendarCheck } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import LanguageSwitcher from "./LanguageSwitcher";
+import AuthModal from "./AuthModal";
 import { useCart } from "../context/CartContext";
 import { useAuth } from "../context/AuthContext";
-import AuthModal from "./AuthModal";
-import LanguageSwitcher from "./LanguageSwitcher";
+import { CLINIC_PHONE, CLINIC_PHONE_DISPLAY } from "../lib/contact";
+
+const NAV_LINKS = [
+  { labelKey: "nav.services", to: "/services" },
+  { labelKey: "nav.doctors",  to: "/doctors" },
+  { labelKey: "nav.products", to: "/products" },
+  { labelKey: "nav.blog",     to: "/blogs" },
+  { labelKey: "nav.contact",  to: "/contact" },
+];
 
 const Header = () => {
   const { t } = useTranslation();
-
-  // Nav links using translation keys for labels
-  const navLinks = [
-    { labelKey: "nav.home",     to: "/" },
-    { labelKey: "nav.about",    to: "/about" },
-    { labelKey: "nav.services", to: "/services" },
-    { labelKey: "nav.doctors",  to: "/doctors" },
-    { labelKey: "nav.products", to: "/products" },
-    { labelKey: "nav.history",  to: "/history", authRequired: true },
-    { labelKey: "nav.blog",     to: "/blogs" },
-    { labelKey: "nav.contact",  to: "/contact" },
-  ];
-
-  const [scrolled, setScrolled]         = useState(false);
-  const [menuOpen, setMenuOpen]         = useState(false);
-  const [authOpen, setAuthOpen]         = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [authOpen, setAuthOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const menuRef     = useRef(null);
   const userMenuRef = useRef(null);
   const location    = useLocation();
   const { cartCount } = useCart();
   const { user, profile, signOut, isAdmin, isDoctor } = useAuth();
+  const dashboardLink = isAdmin ? "/admin-dashboard" : isDoctor ? "/doctor-dashboard" : null;
+  const iconBtn = "relative w-10 h-11 sm:w-11 flex items-center justify-center rounded-lg text-ink hover:bg-haldi-light transition-colors";
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 50);
@@ -42,7 +41,13 @@ const Header = () => {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  useEffect(() => { setMenuOpen(false); }, [location]);
+  // Close the phone menu whenever the page changes
+  const [lastPath, setLastPath] = useState(location.pathname);
+  if (lastPath !== location.pathname) {
+    setLastPath(location.pathname);
+    setMenuOpen(false);
+    setUserMenuOpen(false);
+  }
 
   useEffect(() => {
     const handleClickOutside = (e) => {
@@ -53,226 +58,183 @@ const Header = () => {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const isActive = (to) =>
-    to === "/" ? location.pathname === "/" : location.pathname.startsWith(to);
-
-  const dashboardLink = isAdmin ? "/admin-dashboard" : isDoctor ? "/doctor-dashboard" : null;
-
-  const handleSignOut = async () => {
-    setUserMenuOpen(false);
-    await signOut();
-  };
+  const isActive = (to) => location.pathname.startsWith(to);
 
   return (
     <>
       <header
-        className={`fixed top-0 left-0 w-full z-50 transition-all duration-300 ${
-          scrolled ? "bg-white shadow-lg" : "bg-white/70 backdrop-blur-md"
+        className={`fixed top-0 left-0 w-full z-50 bg-paper border-b-2 border-ink transition-shadow duration-300 ${
+          scrolled ? "shadow-md" : ""
         }`}
       >
-        <div className="flex items-center justify-between px-4 md:px-8 py-2">
+        {/* Top bar: hours + phone (desktop only, hides once the page scrolls) */}
+        <div
+          className={`hidden lg:block bg-haldi text-ink overflow-hidden transition-all duration-300 ${
+            scrolled ? "max-h-0" : "max-h-10"
+          }`}
+        >
+          <div className="flex items-center justify-between d2-x py-2 text-sm font-semibold">
+            <span>{t("topBar.hours")}</span>
+            <a href={`tel:${CLINIC_PHONE}`} className="text-ink hover:underline">
+              {t("topBar.contact")} {CLINIC_PHONE_DISPLAY}
+            </a>
+          </div>
+        </div>
 
+        <div className="d2-x py-2.5 flex items-center justify-between lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-6">
           {/* Logo */}
-          <Link to="/" className="flex items-center gap-3">
+          <Link to="/" className="flex items-center gap-2 sm:gap-3 min-w-0 justify-self-start" aria-label={t("nav.home")}>
             <img
               src="/images/SMAC_logo.webp"
-              alt={t("brand.logoAlt")}
-              className="h-12 w-12 object-contain"
+              alt=""
+              className="h-10 w-10 sm:h-11 sm:w-11 shrink-0 object-contain rounded-full"
             />
-            <div className="leading-tight">
-              <p className="text-olive text-lg font-medium">{t("brand.name")}</p>
-              <p className="text-olive text-sm tracking-wide">{t("brand.subtitle")}</p>
-            </div>
+            <span className="leading-tight">
+              <span className="block font-display text-ink text-base sm:text-lg md:text-[22px] leading-none whitespace-nowrap">{t("brand.name")}</span>
+              <span className="block text-[#4A453C] text-xs md:text-[13px] font-semibold mt-0.5">
+                {t("brand.subtitle")}<span className="hidden sm:inline">, {t("brand.place")}</span>
+              </span>
+            </span>
           </Link>
 
-          {/* Desktop Nav */}
-          <nav className="hidden md:flex items-center gap-6 text-sm text-olive">
-            {navLinks.filter(l => !l.authRequired || user).map(({ labelKey, to }) => (
+          {/* Desktop nav — centred */}
+          <nav aria-label={t("nav.toggleMenu")} className="hidden lg:flex items-center justify-center gap-6 lg:gap-9 text-[15px] lg:text-base font-semibold text-ink">
+            {NAV_LINKS.map(({ labelKey, to }) => (
               <Link
                 key={to}
                 to={to}
-                className={`transition-colors hover:text-primary ${
-                  isActive(to) ? "text-primary font-semibold" : ""
+                aria-current={isActive(to) ? "page" : undefined}
+                className={`py-1 border-b-[3px] transition-colors whitespace-nowrap ${
+                  isActive(to) ? "border-haldi" : "border-transparent hover:border-haldi/60"
                 }`}
               >
                 {t(labelKey)}
               </Link>
             ))}
-
-            {/* Language Switcher */}
-            <LanguageSwitcher />
-
-            {/* Cart */}
-            <Link
-              to="/cart"
-              className="relative hover:text-primary transition-colors"
-              aria-label={t("nav.cartLabel")}
-            >
-              <ShoppingCart size={20} />
-              {cartCount > 0 && (
-                <span className="absolute -top-2 -right-2 bg-primary text-white text-[10px] font-bold rounded-full w-4 h-4 flex items-center justify-center">
-                  {cartCount}
-                </span>
-              )}
-            </Link>
-
-            {/* Auth area */}
-            {user ? (
-              <div className="relative" ref={userMenuRef}>
-                <button
-                  onClick={() => setUserMenuOpen(!userMenuOpen)}
-                  className="flex items-center gap-2 bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-1.5 rounded-full font-medium hover:bg-emerald-100 transition-colors text-sm"
-                >
-                  <div className="w-6 h-6 rounded-full bg-emerald-700 text-white flex items-center justify-center text-xs font-bold">
-                    {(profile?.full_name || user.email)?.[0]?.toUpperCase()}
-                  </div>
-                  {profile?.full_name?.split(' ')[0] || t("nav.account")}
-                </button>
-
-                <AnimatePresence>
-                  {userMenuOpen && (
-                    <motion.div
-                      initial={{ opacity: 0, y: 8, scale: 0.95 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      exit={{ opacity: 0, y: 8, scale: 0.95 }}
-                      transition={{ duration: 0.15 }}
-                      className="absolute right-0 top-10 bg-white border border-slate-100 rounded-2xl shadow-xl py-2 w-48 z-50"
-                    >
-                      <div className="px-4 py-2 border-b border-slate-100 mb-1">
-                        <p className="text-xs font-semibold text-slate-800 truncate">
-                          {profile?.full_name || t("nav.account")}
-                        </p>
-                        <p className="text-[10px] text-slate-400 truncate">{user.email}</p>
-                        <span className="inline-block mt-1 text-[10px] bg-emerald-100 text-emerald-700 font-semibold px-2 py-0.5 rounded-full capitalize">
-                          {profile?.role || 'patient'}
-                        </span>
-                      </div>
-
-                      {dashboardLink && (
-                        <Link
-                          to={dashboardLink}
-                          onClick={() => setUserMenuOpen(false)}
-                          className="flex items-center gap-2 px-4 py-2 text-sm text-slate-700 hover:bg-emerald-50 hover:text-emerald-800 transition-colors"
-                        >
-                          <LayoutDashboard size={14} /> {t("nav.dashboard")}
-                        </Link>
-                      )}
-
-                      <button
-                        onClick={handleSignOut}
-                        className="w-full flex items-center gap-2 px-4 py-2 text-sm text-red-500 hover:bg-red-50 transition-colors"
-                      >
-                        <LogOut size={14} /> {t("nav.signOut")}
-                      </button>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
-            ) : (
-              <button
-                onClick={() => setAuthOpen(true)}
-                className="bg-primary text-white px-5 py-2 rounded-full font-medium hover:bg-olive transition-colors"
-              >
-                {t("nav.registerLogin")}
-              </button>
-            )}
           </nav>
 
-          {/* Mobile: Cart + Hamburger */}
-          <div className="md:hidden flex items-center gap-3">
+          {/* Right: language, cart, account (icons); menu button on phones */}
+          <div className="flex items-center gap-0 sm:gap-1 shrink-0 justify-self-end">
             <LanguageSwitcher />
-            <Link
-              to="/cart"
-              className="relative text-olive"
-              aria-label={t("nav.cartLabel")}
-            >
-              <ShoppingCart size={22} />
+
+            <Link to="/cart" className={iconBtn} aria-label={t("nav.cartLabel")} title={t("nav.cartLabel")}>
+              <ShoppingCart size={22} aria-hidden="true" />
               {cartCount > 0 && (
-                <span className="absolute -top-2 -right-2 bg-primary text-white text-[10px] font-bold rounded-full w-4 h-4 flex items-center justify-center">
+                <span className="absolute top-0.5 right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-haldi text-ink text-[10px] font-bold leading-[18px] text-center">
                   {cartCount}
                 </span>
               )}
             </Link>
+
+            {/* Account (desktop): opens login, or a small menu once logged in */}
+            <div className="relative hidden lg:block" ref={userMenuRef}>
+              <button
+                type="button"
+                className={iconBtn}
+                onClick={() => (user ? setUserMenuOpen(o => !o) : setAuthOpen(true))}
+                aria-label={user ? t("nav.account") : t("nav.registerLogin")}
+                title={user ? t("nav.account") : t("nav.registerLogin")}
+                aria-expanded={user ? userMenuOpen : undefined}
+              >
+                {user ? (
+                  <span className="w-8 h-8 rounded-full bg-emerald-700 text-white flex items-center justify-center text-sm font-bold">
+                    {(profile?.full_name || user.email)?.[0]?.toUpperCase()}
+                  </span>
+                ) : (
+                  <User size={22} aria-hidden="true" />
+                )}
+              </button>
+
+              {user && userMenuOpen && (
+                <div className="absolute right-0 top-12 w-56 bg-paper border-2 border-ink rounded-xl py-2 z-50">
+                  <div className="px-4 py-2 border-b border-ink/10 mb-1">
+                    <p className="text-sm font-bold text-ink truncate">{profile?.full_name || t("nav.account")}</p>
+                    <p className="text-xs d2-muted truncate">{user.email}</p>
+                  </div>
+                  <Link to="/history" className="flex items-center gap-2 px-4 min-h-[44px] text-sm font-semibold text-ink hover:bg-haldi-light">
+                    <CalendarCheck size={16} aria-hidden="true" /> {t("nav.history")}
+                  </Link>
+                  {dashboardLink && (
+                    <Link to={dashboardLink} className="flex items-center gap-2 px-4 min-h-[44px] text-sm font-semibold text-ink hover:bg-haldi-light">
+                      <LayoutDashboard size={16} aria-hidden="true" /> {t("nav.dashboard")}
+                    </Link>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => { setUserMenuOpen(false); signOut(); }}
+                    className="w-full flex items-center gap-2 px-4 min-h-[44px] text-sm font-semibold text-red-700 hover:bg-red-50"
+                  >
+                    <LogOut size={16} aria-hidden="true" /> {t("nav.signOut")}
+                  </button>
+                </div>
+              )}
+            </div>
+
             <button
-              className="text-primary text-2xl"
-              onClick={() => setMenuOpen(!menuOpen)}
+              type="button"
+              className="lg:hidden text-ink w-10 h-11 flex items-center justify-center"
+              onClick={() => setMenuOpen(o => !o)}
               aria-label={t("nav.toggleMenu")}
+              aria-expanded={menuOpen}
             >
-              {menuOpen ? "✕" : "☰"}
+              {menuOpen ? <X size={26} /> : <Menu size={26} />}
             </button>
           </div>
         </div>
       </header>
 
-      {/* Overlay */}
+      {/* Phone menu */}
       <AnimatePresence>
         {menuOpen && (
-          <motion.div
-            className="fixed inset-0 bg-black/40 z-40"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-          />
-        )}
-      </AnimatePresence>
-
-      {/* Mobile Menu */}
-      <AnimatePresence>
-        {menuOpen && (
-          <motion.div
-            ref={menuRef}
-            className="fixed top-[64px] left-0 right-0 bg-white z-50 shadow-xl md:hidden"
-            initial={{ y: -20, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            exit={{ y: -20, opacity: 0 }}
-            transition={{ duration: 0.25, ease: "easeOut" }}
-          >
-            <div className="px-6 py-6 space-y-4">
-              {navLinks.filter(l => !l.authRequired || user).map(({ labelKey, to }) => (
-                <Link
-                  key={to}
-                  to={to}
-                  className={`block text-olive hover:text-primary transition-colors ${
-                    isActive(to) ? "text-primary font-semibold" : ""
-                  }`}
-                >
-                  {t(labelKey)}
-                </Link>
-              ))}
-
-              {user ? (
-                <>
-                  {dashboardLink && (
+          <>
+            <Motion.div
+              className="fixed inset-0 bg-black/40 z-40 lg:hidden"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+            />
+            <Motion.nav
+              ref={menuRef}
+              aria-label={t("nav.toggleMenu")}
+              className="fixed top-[68px] left-0 right-0 bg-paper border-b-2 border-ink z-50 lg:hidden"
+              initial={{ y: -12, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              exit={{ y: -12, opacity: 0 }}
+              transition={{ duration: 0.2, ease: "easeOut" }}
+            >
+              <ul className="d2-x py-4">
+                {NAV_LINKS.map(({ labelKey, to }) => (
+                  <li key={to}>
                     <Link
-                      to={dashboardLink}
-                      onClick={() => setMenuOpen(false)}
-                      className="flex items-center gap-2 text-emerald-700 font-medium"
+                      to={to}
+                      aria-current={isActive(to) ? "page" : undefined}
+                      className={`flex items-center min-h-[48px] text-lg font-semibold text-ink border-b border-ink/10 ${
+                        isActive(to) ? "underline decoration-haldi decoration-[3px] underline-offset-4" : ""
+                      }`}
                     >
-                      <LayoutDashboard size={16} /> {t("nav.dashboard")}
+                      {t(labelKey)}
                     </Link>
+                  </li>
+                ))}
+                <li className="pt-3">
+                  {user ? (
+                    <div className="flex flex-col gap-1">
+                      <Link to="/history" className="flex items-center gap-2 min-h-[48px] text-lg font-semibold text-ink"><CalendarCheck size={18} aria-hidden="true" /> {t("nav.history")}</Link>
+                      {dashboardLink && <Link to={dashboardLink} className="flex items-center gap-2 min-h-[48px] text-lg font-semibold text-ink"><LayoutDashboard size={18} aria-hidden="true" /> {t("nav.dashboard")}</Link>}
+                      <button type="button" onClick={() => { setMenuOpen(false); signOut(); }} className="flex items-center gap-2 min-h-[48px] text-lg font-semibold text-red-700"><LogOut size={18} aria-hidden="true" /> {t("nav.signOut")}</button>
+                    </div>
+                  ) : (
+                    <button type="button" onClick={() => { setMenuOpen(false); setAuthOpen(true); }} className="d2-btn-dark w-full">
+                      <User size={18} aria-hidden="true" /> {t("nav.registerLogin")}
+                    </button>
                   )}
-                  <div className="text-xs text-slate-500 truncate">{user.email}</div>
-                  <button
-                    onClick={() => { setMenuOpen(false); handleSignOut(); }}
-                    className="flex items-center gap-2 text-red-500 font-medium text-sm"
-                  >
-                    <LogOut size={16} /> {t("nav.signOut")}
-                  </button>
-                </>
-              ) : (
-                <button
-                  onClick={() => { setMenuOpen(false); setAuthOpen(true); }}
-                  className="block w-full text-center bg-primary text-white py-2 rounded-full font-medium hover:bg-olive transition-colors"
-                >
-                  {t("nav.registerLogin")}
-                </button>
-              )}
-            </div>
-          </motion.div>
+                </li>
+              </ul>
+            </Motion.nav>
+          </>
         )}
       </AnimatePresence>
 
-      {/* Auth Modal */}
       <AuthModal isOpen={authOpen} onClose={() => setAuthOpen(false)} />
     </>
   );

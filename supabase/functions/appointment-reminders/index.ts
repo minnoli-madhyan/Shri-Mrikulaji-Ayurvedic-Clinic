@@ -1,7 +1,7 @@
 // supabase/functions/appointment-reminders/index.ts
 //
-// Triggered every hour by pg_cron.
-// Sends smac_ap_reminder to confirmed appointments that are ~2 hours away (±30 min window).
+// Triggered every hour by pg_cron (see supabase/migrations/20261202_whatsapp_hardening.sql).
+// Sends smac_ap_reminder once to each confirmed appointment starting in the next 1–24.5 hours.
 
 import { serve }        from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
@@ -25,24 +25,25 @@ function normalizePhone(phone: string): string {
   return p;
 }
 
-function getTargetWindow() {
-  const HOURS_BEFORE  = 24;
-  const WINDOW_MINS   = 30;
-  const IST_OFFSET_MS = 5.5 * 60 * 60 * 1000;
+// Reminder window: every confirmed appointment that starts between MIN_AHEAD and
+// MAX_AHEAD from now gets ONE reminder (reminder_sent flag). With an hourly cron
+// this means "about a day before", and late confirmations still get one.
+const IST_OFFSET_MS = 5.5 * 60 * 60 * 1000;
+const MIN_AHEAD_MS  = 60 * 60 * 1000;             // not later than 1 h before
+const MAX_AHEAD_MS  = 24.5 * 60 * 60 * 1000;      // not earlier than ~24 h before
 
-  const targetISTms   = Date.now() + IST_OFFSET_MS + HOURS_BEFORE * 60 * 60 * 1000;
-  const targetISTDate = new Date(targetISTms);
+/** IST calendar date (YYYY-MM-DD) for `ms` UTC epoch millis. */
+function istDate(ms: number): string {
+  const d = new Date(ms + IST_OFFSET_MS);
+  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}-${String(d.getUTCDate()).padStart(2, "0")}`;
+}
 
-  const y = targetISTDate.getUTCFullYear();
-  const m = String(targetISTDate.getUTCMonth() + 1).padStart(2, "0");
-  const d = String(targetISTDate.getUTCDate()).padStart(2, "0");
-  const targetDate = `${y}-${m}-${d}`;
-
-  const targetTotalMins = targetISTDate.getUTCHours() * 60 + targetISTDate.getUTCMinutes();
-  const windowStartMins = targetTotalMins - WINDOW_MINS;
-  const windowEndMins   = targetTotalMins + WINDOW_MINS;
-
-  return { targetDate, windowStartMins, windowEndMins };
+/** UTC epoch millis of an IST date + "hh:mm AM" slot, or NaN. */
+function apptStartMs(date: string, slot: string): number {
+  const mins = parseTimeSlot(slot ?? "");
+  if (mins < 0) return NaN;
+  const [y, m, d] = date.split("-").map(Number);
+  return Date.UTC(y, m - 1, d, 0, mins) - IST_OFFSET_MS;
 }
 
 function parseTimeSlot(slot: string): number {
@@ -141,18 +142,17 @@ serve(async (req) => {
 
   const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_KEY);
 
-  const { targetDate, windowStartMins, windowEndMins } = getTargetWindow();
+  const now = Date.now();
+  const dates = [istDate(now), istDate(now + 24 * 3600_000), istDate(now + 48 * 3600_000)];
 
-  console.log(
-    `[appointment-reminders] Checking date=${targetDate} window ${windowStartMins}–${windowEndMins} mins since midnight (IST)`
-  );
+  console.log(`[appointment-reminders] Checking confirmed appointments on ${dates.join(", ")} starting in 1–24.5 h`);
 
   const { data: appointments, error: fetchError } = await supabase
     .from("appointments")
     .select("id, patient_phone, patient_name, doctor_name, time_slot, date")
     .eq("status",        "confirmed")
     .eq("reminder_sent", false)
-    .eq("date",          targetDate);
+    .in("date",          dates);
 
   if (fetchError) {
     console.error("[appointment-reminders] DB fetch error:", fetchError.message);
@@ -163,12 +163,13 @@ serve(async (req) => {
   }
 
   const inWindow = (appointments ?? []).filter(appt => {
-    const slotMins = parseTimeSlot(appt.time_slot ?? "");
-    if (slotMins === -1) {
+    const start = apptStartMs(appt.date, appt.time_slot);
+    if (Number.isNaN(start)) {
       console.warn(`[appointment-reminders] appt=${appt.id} unrecognized time_slot="${appt.time_slot}" — skipping`);
       return false;
     }
-    return slotMins >= windowStartMins && slotMins <= windowEndMins;
+    const ahead = start - now;
+    return ahead >= MIN_AHEAD_MS && ahead <= MAX_AHEAD_MS;
   });
 
   if (inWindow.length === 0) {

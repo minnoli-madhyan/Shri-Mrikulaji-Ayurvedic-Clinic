@@ -53,11 +53,13 @@ const BlogModal = ({ initial, onSave, onClose, saving }) => {
   );
   const fileInputRef = useRef(null);
 
+  const [slugTouched, setSlugTouched] = useState(false);
   const set = (k, v) => setForm(prev => ({ ...prev, [k]: v }));
 
   const handleTitleEnChange = (val) => {
     set('title', val);
-    if (!isEdit && !form.slug) set('slug', toSlug(val));
+    // Keep the slug in step with the title until the admin edits the slug by hand
+    if (!isEdit && !slugTouched) set('slug', toSlug(val));
   };
 
   // ── Image upload ───────────────────────────────────────────
@@ -261,7 +263,7 @@ const BlogModal = ({ initial, onSave, onClose, saving }) => {
               <label className={labelCls}>Slug (URL) *</label>
               <input
                 value={form.slug}
-                onChange={e => set('slug', toSlug(e.target.value))}
+                onChange={e => { setSlugTouched(true); set('slug', toSlug(e.target.value)); }}
                 placeholder="benefits-of-panchakarma"
                 className={inputCls}
               />

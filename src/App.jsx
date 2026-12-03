@@ -9,9 +9,11 @@ import ProtectedRoute      from './components/ProtectedRoute';
 import ScrollToTop         from './ScrollToTop';
 import Header              from './components/Header';
 import Footer              from './components/Footer';
+import QuickActions        from './components/QuickActions';
 import Home                from './pages/Home';
 const About = lazy(() => import('./pages/AboutUs'));
 const Services = lazy(() => import('./pages/Services'));
+const ServiceDetail = lazy(() => import('./pages/ServiceDetail'));
 const Products = lazy(() => import('./pages/products'));
 const History = lazy(() => import('./pages/History'));
 const Contact = lazy(() => import('./pages/ContactUs'));
@@ -23,7 +25,13 @@ const DoctorDashboard = lazy(() => import('./pages/DoctorDashboard'));
 const Blogs = lazy(() => import('./pages/Blogs'));
 const BlogPost = lazy(() => import('./pages/BlogPost'));
 const ResetPassword = lazy(() => import('./pages/ResetPassword'));
+const PrakritiHome = lazy(() => import('./features/prakriti/pages/PrakritiHome'));
+const PrakritiAssess = lazy(() => import('./features/prakriti/pages/PrakritiAssess'));
+const PrakritiReport = lazy(() => import('./features/prakriti/pages/PrakritiReport'));
 import { useTranslation }  from 'react-i18next';
+import { MotionConfig }    from 'framer-motion';
+import RouteMeta           from './seo/RouteMeta';
+import SiteMotion          from './components/motion/SiteMotion';
 
 const PageLoader = () => (
   <div className="min-h-[60vh] flex items-center justify-center text-sm text-emerald-800/60 animate-pulse">Loading…</div>
@@ -40,13 +48,12 @@ const NotFound = () => (
 // Dashboard routes + reset-password skip shared Header/Footer
 const DASHBOARD_PATHS = ['/admin-dashboard', '/doctor-dashboard', '/reset-password'];
 
-// SEO: Update document title on language change
-const MetaUpdater = () => {
-  const { t, i18n } = useTranslation();
+// Keep <html lang> in step with the chosen language (screen readers + search engines)
+const LangUpdater = () => {
+  const { i18n } = useTranslation();
   useEffect(() => {
-    document.title = t('meta.title');
     document.documentElement.lang = i18n.language?.split('-')[0] || 'en';
-  }, [i18n.language, t]);
+  }, [i18n.language]);
   return null;
 };
 
@@ -55,19 +62,22 @@ const Layout = ({ children }) => {
   const isDashboard = DASHBOARD_PATHS.some(p => location.pathname.startsWith(p));
   if (isDashboard) return <>{children}</>;
   return (
-    <div className="flex flex-col min-h-screen">
+    <div className="flex flex-col min-h-screen pb-[calc(56px+env(safe-area-inset-bottom))] md:pb-0">
       <Header />
-      <main className="flex-1">{children}</main>
+      <main className="flex-1 overflow-x-clip">{children}</main>
       <Footer />
+      <QuickActions />
     </div>
   );
 };
 
 const App = () => (
+  <MotionConfig reducedMotion="user">
   <BrowserRouter>
     <AuthProvider>
       <CartProvider>
-        <MetaUpdater />
+        <LangUpdater />
+        <RouteMeta />
         <ScrollToTop />
         <Layout>
           <Suspense fallback={<PageLoader />}>
@@ -76,6 +86,7 @@ const App = () => (
             <Route path="/"            element={<Home />} />
             <Route path="/about"       element={<About />} />
             <Route path="/services"    element={<Services />} />
+            <Route path="/services/:slug" element={<ServiceDetail />} />
             <Route path="/products"    element={<Products />} />
             <Route path="/history"     element={<History />} />
             <Route path="/contact"     element={<Contact />} />
@@ -84,6 +95,9 @@ const App = () => (
             <Route path="/appointment" element={<AppointmentBooking />} />
             <Route path="/blogs"       element={<Blogs />} />
             <Route path="/blogs/:slug" element={<BlogPost />} />
+            <Route path="/prakriti"            element={<PrakritiHome />} />
+            <Route path="/prakriti/assess"     element={<PrakritiAssess />} />
+            <Route path="/prakriti/report/:id" element={<PrakritiReport />} />
 
             {/* Password reset — must be public, receives Supabase hash token */}
             <Route path="/reset-password" element={<ResetPassword />} />  {/* ← NEW */}
@@ -93,7 +107,7 @@ const App = () => (
               <ProtectedRoute role="admin"><AdminDashboard /></ProtectedRoute>
             } />
             <Route path="/doctor-dashboard" element={
-              <ProtectedRoute role="doctor"><DoctorDashboard /></ProtectedRoute>
+              <ProtectedRoute role={['doctor', 'admin']}><DoctorDashboard /></ProtectedRoute>
             } />
 
             {/* Catch-all */}
@@ -104,6 +118,7 @@ const App = () => (
       </CartProvider>
     </AuthProvider>
   </BrowserRouter>
+  </MotionConfig>
 );
 
 export default App;

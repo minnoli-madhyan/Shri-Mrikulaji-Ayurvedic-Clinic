@@ -1,0 +1,222 @@
+/* Printable Prakriti Check report (PrintReport.jsx).
+   The .pr-print block is hidden on screen and is the only report content in print.
+   @page size/margins and the repeating footer are injected by PrintReport while the
+   report page is mounted, so other pages keep the browser defaults. */
+
+.pr-print { display: none; }
+
+@media print {
+  .pr-screen { display: none !important; }
+  .pr-print { display: block !important; }
+
+  .pr-print {
+    --pr-ink: #1c1a17;
+    --pr-muted: #4a453d;
+    --pr-line: #c9c2b4;
+    --pr-soft: #f4f1ea;
+    --pr-green: #1e5b3a;
+    --pr-haldi: #e8a317;
+    --pr-red: #a61b1b;
+    font-family: Mukta, 'Noto Sans Devanagari', system-ui, sans-serif;
+    font-size: 10pt;
+    line-height: 1.32;
+    color: var(--pr-ink);
+    background: #fff;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .pr-print * { box-sizing: border-box; }
+  :where(.pr-print) :where(p, ul, h1, h2, h3) { margin: 0; }
+  :where(.pr-print) :where(ul) { padding: 0; list-style: none; }
+
+  .pr-block { break-inside: avoid; page-break-inside: avoid; }
+  .pr-page2 { break-before: page; page-break-before: always; }
+  .pr-small { font-size: 8pt; color: var(--pr-muted); line-height: 1.3; }
+  .pr-b { font-weight: 700; }
+
+  /* ── Header band ── */
+  .pr-head {
+    display: flex;
+    align-items: center;
+    gap: 3.5mm;
+    padding-bottom: 2.5mm;
+    border-bottom: 1.6pt solid var(--pr-green);
+    box-shadow: 0 1.2pt 0 0 var(--pr-haldi);
+    margin-bottom: 3mm;
+  }
+  .pr-logo { width: 14mm; height: 14mm; object-fit: contain; flex: none; }
+  .pr-clinic { flex: 1; min-width: 0; }
+  .pr-clinic-name { font-family: 'Rozha One', Georgia, serif; font-size: 15pt; line-height: 1.1; color: var(--pr-green); }
+  .pr-clinic-sub { font-size: 8.5pt; color: var(--pr-muted); }
+  .pr-meta { text-align: right; flex: none; max-width: 80mm; }
+  .pr-title { font-size: 13pt; font-weight: 700; line-height: 1.15; }
+  .pr-meta-line { font-size: 8.5pt; }
+  .pr-tag {
+    display: inline-block;
+    margin-top: 0.8mm;
+    border: 0.75pt solid var(--pr-ink);
+    border-radius: 1mm;
+    padding: 0 1.5mm;
+    font-size: 7.5pt;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  .pr-profile { font-size: 8.5pt; color: var(--pr-muted); margin: -1mm 0 2.5mm; }
+
+  /* Small running header on page 2 */
+  .pr-runhead {
+    display: flex;
+    justify-content: space-between;
+    gap: 4mm;
+    font-size: 8pt;
+    color: var(--pr-muted);
+    border-bottom: 0.75pt solid var(--pr-line);
+    padding-bottom: 1.2mm;
+    margin-bottom: 3mm;
+  }
+  .pr-runhead strong { color: var(--pr-green); }
+
+  /* ── Sections ── */
+  .pr-sec { margin-top: 3.2mm; }
+  .pr-h2 {
+    font-size: 10pt;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--pr-green);
+    border-bottom: 0.75pt solid var(--pr-line);
+    padding-bottom: 0.6mm;
+    margin-bottom: 1.8mm;
+    break-after: avoid;
+  }
+  .pr-h3 { font-size: 9.5pt; font-weight: 700; margin-bottom: 0.8mm; }
+
+  /* ── Safety ── */
+  .pr-safety {
+    border: 1.2pt solid var(--pr-red);
+    border-left-width: 3pt;
+    border-radius: 1.2mm;
+    padding: 2mm 3mm;
+    margin-bottom: 1mm;
+  }
+  .pr-safety-title { font-size: 10.5pt; font-weight: 800; color: var(--pr-red); }
+  .pr-safety ul { margin-top: 1mm; }
+  .pr-safety li { padding-left: 3.5mm; position: relative; font-weight: 600; }
+  .pr-safety li::before { content: '!'; position: absolute; left: 0; font-weight: 800; color: var(--pr-red); }
+  .pr-caution {
+    border: 0.9pt solid var(--pr-ink);
+    border-left: 3pt solid var(--pr-haldi);
+    border-radius: 1.2mm;
+    padding: 1.5mm 3mm;
+    font-weight: 600;
+    margin-top: 1.5mm;
+  }
+
+  /* ── Summary row ── */
+  .pr-summary { display: grid; grid-template-columns: 1.25fr 1fr 1fr 1fr; gap: 2mm; }
+  .pr-box { border: 0.75pt solid var(--pr-line); border-radius: 1.2mm; padding: 1.8mm 2.2mm; }
+  .pr-box--key { border: 1.2pt solid var(--pr-green); border-top-width: 3pt; }
+  .pr-label {
+    font-size: 7.5pt;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--pr-green);
+  }
+  .pr-value { font-size: 11pt; font-weight: 800; line-height: 1.15; margin: 0.4mm 0 0.6mm; }
+  .pr-value--big { font-family: 'Rozha One', Georgia, serif; font-weight: 400; font-size: 15pt; }
+
+  /* ── Tables ── */
+  .pr-table { width: 100%; border-collapse: collapse; }
+  .pr-table th {
+    text-align: left;
+    font-size: 7.5pt;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--pr-muted);
+    border-bottom: 1pt solid var(--pr-ink);
+    padding: 0.8mm 1.5mm;
+  }
+  .pr-table td { border-bottom: 0.5pt solid var(--pr-line); padding: 1.1mm 1.5mm; vertical-align: middle; }
+  .pr-table tr { break-inside: avoid; }
+  .pr-table .pr-num { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .pr-bar {
+    display: inline-block;
+    vertical-align: middle;
+    width: 34mm;
+    height: 2.4mm;
+    border: 0.6pt solid var(--pr-ink);
+    border-radius: 0.6mm;
+    margin-right: 2mm;
+    overflow: hidden;
+  }
+  .pr-bar > span { display: block; height: 100%; background: var(--pr-green); }
+  .pr-dots { display: inline-flex; gap: 0.8mm; vertical-align: middle; margin-right: 2mm; }
+  .pr-dots > span { width: 2.4mm; height: 2.4mm; border: 0.6pt solid var(--pr-ink); border-radius: 0.4mm; }
+  .pr-dots > span.on { background: var(--pr-haldi); }
+  .pr-status { font-weight: 700; }
+  .pr-status--high { color: var(--pr-red); }
+  .pr-status--mild, .pr-status--vriddhi, .pr-status--kshaya { color: #8a5a00; }
+  .pr-status--high::before, .pr-status--mild::before { content: '▲ '; font-size: 7pt; }
+
+  /* ── Body estimates ── */
+  .pr-grid3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-top: 0.5pt solid var(--pr-line);
+    border-left: 0.5pt solid var(--pr-line);
+  }
+  .pr-cell { border-right: 0.5pt solid var(--pr-line); border-bottom: 0.5pt solid var(--pr-line); padding: 1.2mm 2mm; }
+  .pr-cell .pr-k { font-size: 8pt; color: var(--pr-muted); }
+  .pr-cell .pr-v { font-size: 10.5pt; font-weight: 800; line-height: 1.2; }
+  .pr-cell .pr-s { font-size: 8pt; line-height: 1.25; }
+  .pr-calorie {
+    display: flex;
+    gap: 3mm;
+    align-items: flex-start;
+    border: 0.9pt solid var(--pr-ink);
+    border-radius: 1.2mm;
+    padding: 1.6mm 2.5mm;
+    margin-top: 1.8mm;
+  }
+  .pr-calorie-main { flex: none; }
+  .pr-calorie-kcal { font-size: 12pt; font-weight: 800; line-height: 1.15; }
+  .pr-calorie-note { flex: 1; border-left: 2pt solid var(--pr-haldi); padding-left: 2.5mm; }
+  .pr-note { margin-top: 1.2mm; }
+  .pr-callout { border-left: 2pt solid var(--pr-haldi); padding-left: 2.5mm; margin-top: 1.5mm; font-weight: 600; }
+
+  /* ── Plan ── */
+  .pr-focus { font-size: 10.5pt; font-weight: 700; margin: 2mm 0 2.5mm; }
+  .pr-plan .pr-panel { font-size: 10.5pt; padding: 2.5mm 3mm; }
+  .pr-plan .pr-h3 { font-size: 11pt; margin-bottom: 1.2mm; }
+  .pr-plan .pr-label { margin-bottom: 0.6mm; }
+  .pr-cols3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3mm; }
+  .pr-cols2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 3mm; }
+  .pr-panel { border: 0.75pt solid var(--pr-line); border-radius: 1.2mm; padding: 2mm 2.5mm; }
+  .pr-list li { position: relative; padding-left: 3.4mm; margin-bottom: 1.2mm; }
+  .pr-list li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 1.6mm;
+    width: 1.4mm;
+    height: 1.4mm;
+    border-radius: 50%;
+    background: var(--pr-green);
+  }
+  .pr-list--taste li::before { background: var(--pr-haldi); }
+  .pr-list--limit li::before { background: none; border: 0.7pt solid var(--pr-red); }
+  .pr-notes li.pr-closing { font-weight: 700; border-top: 0.5pt solid var(--pr-line); padding-top: 1mm; margin-top: 1mm; }
+  .pr-notes li.pr-closing::before { top: 2.6mm; }
+
+  .pr-book {
+    margin-top: 4mm;
+    border-top: 1.2pt solid var(--pr-green);
+    padding-top: 1.8mm;
+    font-weight: 700;
+    font-size: 10pt;
+  }
+  .pr-disclaimer { margin-top: 1.2mm; }
+}
