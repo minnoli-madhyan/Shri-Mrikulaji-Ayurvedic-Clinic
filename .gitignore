@@ -34,3 +34,4 @@ public/images/_originals/
 # Env (keep the example)
 .env*
 !.env.example
+.vercel

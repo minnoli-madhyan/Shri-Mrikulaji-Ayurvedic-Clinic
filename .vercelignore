@@ -1,0 +1,8 @@
+.env
+.env.*
+!.env.example
+mockups/
+docs/
+node_modules/
+dist/
+.vercel/
