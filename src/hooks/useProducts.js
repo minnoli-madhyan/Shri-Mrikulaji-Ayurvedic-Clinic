@@ -4,6 +4,7 @@
 
 import { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase';
+import { seeded, record } from '../lib/pageData';
 
 
 /* ─────────────────────────────────────────────────────────────
@@ -12,8 +13,8 @@ import { supabase } from '../lib/supabase';
    Falls back gracefully if Hindi columns don't exist yet.
 ───────────────────────────────────────────────────────────── */
 export const useProducts = () => {
-  const [products, setProducts] = useState([]);
-  const [loading, setLoading]   = useState(true);
+  const [products, setProducts] = useState(() => seeded('products') ?? []);
+  const [loading, setLoading]   = useState(() => seeded('products') === undefined);
   const [error, setError]       = useState(null);
 
   useEffect(() => {
@@ -25,7 +26,7 @@ export const useProducts = () => {
         .order('name');
 
       if (error) { setError(error.message); }
-      else        { setProducts(data); }
+      else        { setProducts(data); record('products', data); }
       setLoading(false);
     };
     fetch();

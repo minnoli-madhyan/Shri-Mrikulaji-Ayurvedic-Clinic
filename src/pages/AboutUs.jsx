@@ -13,10 +13,10 @@ import AnswerBox from '../components/AnswerBox';
 /* ─── Per-member assets, keyed to member index ──────────────────── */
 const memberInitials = ['RS', 'LS', 'MS', 'TS'];
 const memberPhotos = [
-  '/images/doctors/Rajendra_singh.webp',
-  '/images/doctors/Lalitendra_Singh.webp',
-  '/images/doctors/Mridul_Sengar.webp',
-  '/images/doctors/clinic_manager.webp',
+  '/images/doctors/Rajendra_singh.webp?v=2',
+  '/images/doctors/Lalitendra_Singh.webp?v=2',
+  '/images/doctors/Mridul_Sengar.webp?v=2',
+  '/images/doctors/clinic_manager.webp?v=2',
 ];
 
 /* ─── Team Card (green band, same pattern as FounderBand) ───────── */

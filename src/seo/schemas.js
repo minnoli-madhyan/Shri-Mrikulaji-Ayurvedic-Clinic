@@ -54,7 +54,7 @@ export function productsJsonLd(products, imageFor) {
             name: p.name,
             description: p.description || p.headline || undefined,
             category: p.category || undefined,
-            image: img ? absoluteUrl(img) : absoluteUrl('/images/og-cover.jpg'),
+            image: img ? absoluteUrl(img) : absoluteUrl('/images/og/products.jpg'),
             brand: { '@type': 'Brand', name: 'Shree Mrikula Ji' },
             offers: {
               '@type': 'Offer',

@@ -15,7 +15,7 @@ const FounderBand = () => {
       <div className="d2-x">
         <div className="bg-emerald-700 text-white rounded-2xl p-4 md:p-8 flex flex-row items-start md:items-center gap-4 md:gap-8">
           <img
-            src="/images/doctors/Rajendra_singh.webp"
+            src="/images/doctors/Rajendra_singh.webp?v=2"
             alt={founder.name}
             width="260"
             height="325"
@@ -29,7 +29,7 @@ const FounderBand = () => {
             <p className="text-white text-[15px] md:text-xl font-medium mt-0.5 md:mt-1 leading-snug">"{founder.quote}"</p>
             <Link
               to="/about"
-              className="self-start inline-flex items-center min-h-[40px] md:min-h-[44px] text-sm md:text-base text-haldi font-bold underline underline-offset-4 decoration-2 hover:text-haldi-light"
+              className="self-start inline-flex items-center min-h-[40px] md:min-h-[44px] text-sm md:text-base text-[#F5C451] font-bold underline underline-offset-4 decoration-2 hover:text-white"
             >
               {t("founderBand.readStory")}
             </Link>

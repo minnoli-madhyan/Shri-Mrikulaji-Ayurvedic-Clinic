@@ -5,7 +5,7 @@ import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { applyMeta } from './applyMeta.js';
-import { routeMetaFor, absoluteUrl, SITE_NAME } from './site.js';
+import { routeMetaFor, absoluteUrl, ogImage, SITE_NAME } from './site.js';
 
 function breadcrumbJsonLd(path, title) {
   if (!path || path === '/') return null;
@@ -33,6 +33,7 @@ const RouteMeta = () => {
       title,
       description,
       path: r.path,
+      image: ogImage(r.og),
       index: r.index,
       lang,
       jsonLd: r.index ? breadcrumbJsonLd(r.path, title) : null,

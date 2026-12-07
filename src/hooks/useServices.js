@@ -8,6 +8,7 @@
 
 import { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase';
+import { seeded, record } from '../lib/pageData';
 
 
 /* ─────────────────────────────────────────────────────────────
@@ -18,8 +19,8 @@ import { supabase } from '../lib/supabase';
    const { services, loading, error } = useServices();
 ───────────────────────────────────────────────────────────── */
 export const useServices = () => {
-  const [services, setServices] = useState([]);
-  const [loading, setLoading]   = useState(true);
+  const [services, setServices] = useState(() => seeded('services') ?? []);
+  const [loading, setLoading]   = useState(() => seeded('services') === undefined);
   const [error, setError]       = useState(null);
 
   useEffect(() => {
@@ -34,6 +35,7 @@ export const useServices = () => {
         setError(error.message);
       } else {
         setServices(data || []);
+        record('services', data || []);
       }
       setLoading(false);
     };

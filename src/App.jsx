@@ -1,7 +1,7 @@
 // src/App.jsx
 // Pages are lazy-loaded so visitors don't download the admin/doctor dashboards.
 
-import React, { useEffect, lazy, Suspense } from 'react';
+import React, { useEffect, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Link, useLocation } from 'react-router-dom';
 import { CartProvider }    from './context/CartContext';
 import { AuthProvider }    from './context/AuthContext';
@@ -11,23 +11,10 @@ import Header              from './components/Header';
 import Footer              from './components/Footer';
 import QuickActions        from './components/QuickActions';
 import Home                from './pages/Home';
-const About = lazy(() => import('./pages/AboutUs'));
-const Services = lazy(() => import('./pages/Services'));
-const ServiceDetail = lazy(() => import('./pages/ServiceDetail'));
-const Products = lazy(() => import('./pages/products'));
-const History = lazy(() => import('./pages/History'));
-const Contact = lazy(() => import('./pages/ContactUs'));
-const Cart = lazy(() => import('./pages/Cart'));
-const Doctors = lazy(() => import('./pages/Doctors'));
-const AppointmentBooking = lazy(() => import('./pages/AppointmentBooking'));
-const AdminDashboard = lazy(() => import('./pages/AdminDashboard'));
-const DoctorDashboard = lazy(() => import('./pages/DoctorDashboard'));
-const Blogs = lazy(() => import('./pages/Blogs'));
-const BlogPost = lazy(() => import('./pages/BlogPost'));
-const ResetPassword = lazy(() => import('./pages/ResetPassword'));
-const PrakritiHome = lazy(() => import('./features/prakriti/pages/PrakritiHome'));
-const PrakritiAssess = lazy(() => import('./features/prakriti/pages/PrakritiAssess'));
-const PrakritiReport = lazy(() => import('./features/prakriti/pages/PrakritiReport'));
+import {
+  About, Services, ServiceDetail, Products, History, Contact, Cart, Doctors, AppointmentBooking,
+  AdminDashboard, DoctorDashboard, Blogs, BlogPost, ResetPassword, PrakritiHome, PrakritiAssess, PrakritiReport,
+} from './lazyPages';
 import { useTranslation }  from 'react-i18next';
 import { MotionConfig }    from 'framer-motion';
 import RouteMeta           from './seo/RouteMeta';
@@ -64,7 +51,8 @@ const Layout = ({ children }) => {
   return (
     <div className="flex flex-col min-h-screen pb-[calc(56px+env(safe-area-inset-bottom))] md:pb-0">
       <Header />
-      <main className="flex-1 overflow-x-clip">{children}</main>
+      {/* min-h keeps the footer below the fold while page data loads, so it does not jump (CLS) */}
+      <main className="flex-1 overflow-x-clip min-h-[100svh]">{children}</main>
       <Footer />
       <QuickActions />
     </div>

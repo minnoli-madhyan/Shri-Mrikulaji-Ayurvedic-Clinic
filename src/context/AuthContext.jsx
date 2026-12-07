@@ -8,12 +8,25 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 
+// Supabase keeps the session in localStorage under sb-<project>-auth-token. A sign-in link or
+// redirect still carrying its token/code in the URL counts too, as Supabase is about to store it.
+const hasStoredSession = () => {
+  try {
+    if (/access_token=|[?&]code=/.test(window.location.hash + window.location.search)) return true;
+    return Object.keys(localStorage).some((k) => k.startsWith('sb-') && k.endsWith('-auth-token'));
+  } catch {
+    return true; // storage blocked: keep the safe default and wait for Supabase
+  }
+};
+
 const AuthContext = createContext(null);
 
 export const AuthProvider = ({ children }) => {
   const [user,    setUser]    = useState(null);
   const [profile, setProfile] = useState(null);
-  const [loading, setLoading] = useState(true);
+  // No saved Supabase session in this browser means a guest: start as "not loading" so guests see
+  // the final page at once (and it matches the prerendered HTML). Signed-in visitors still wait.
+  const [loading, setLoading] = useState(hasStoredSession);
   const navigate = useNavigate();
 
   const fetchProfile = async (userId) => {

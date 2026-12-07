@@ -3,6 +3,7 @@
 
 import { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase';
+import { seeded, record } from '../lib/pageData';
 
 
 /* ─────────────────────────────────────────────────────────────
@@ -12,8 +13,8 @@ import { supabase } from '../lib/supabase';
    const { doctors, loading } = useDoctors();
 ───────────────────────────────────────────────────────────── */
 export const useDoctors = () => {
-  const [doctors, setDoctors] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [doctors, setDoctors] = useState(() => seeded('doctors') ?? []);
+  const [loading, setLoading] = useState(() => seeded('doctors') === undefined);
 
   useEffect(() => {
     const fetch = async () => {
@@ -23,7 +24,7 @@ export const useDoctors = () => {
         .eq('is_active', true)
         .order('display_order', { ascending: true });
 
-      if (!error) setDoctors(data);
+      if (!error) { setDoctors(data); record('doctors', data); }
       setLoading(false);
     };
     fetch();

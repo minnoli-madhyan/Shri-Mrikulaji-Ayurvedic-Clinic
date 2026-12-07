@@ -3,6 +3,7 @@
 // Screen readers and reduced-motion visitors get the final value straight away.
 import React, { useEffect, useRef, useState } from "react";
 import { useInView, useReducedMotion, animate } from "framer-motion";
+import { skipIntro } from "../../lib/prerendered";
 
 const parse = (text) => {
   const m = String(text).match(/^(\D*)([\d,]+)(.*)$/);
@@ -14,7 +15,7 @@ const fmt = (n, grouped) => (grouped ? Math.round(n).toLocaleString("en-IN") : S
 const CountUp = ({ value, duration = 1.4, className }) => {
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: "0px 0px -10% 0px" });
-  const reduce = useReducedMotion();
+  const reduce = useReducedMotion() || skipIntro();
   const p = parse(value);
   const [shown, setShown] = useState(() => (p && !reduce ? fmt(0, p.grouped) : null));
 
@@ -30,7 +31,8 @@ const CountUp = ({ value, duration = 1.4, className }) => {
 
   if (!p) return <span className={className}>{value}</span>;
   return (
-    <span ref={ref} className={className} aria-label={String(value)}>
+    <span ref={ref} className={className}>
+      <span className="sr-only">{String(value)}</span>
       <span aria-hidden="true">
         {p.prefix}
         {reduce || shown === null ? fmt(p.value, p.grouped) : shown}

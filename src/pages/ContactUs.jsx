@@ -113,7 +113,6 @@ const ContactUs = () => {
               href="https://share.google/2OjB5Z1Jnb85ztMvy"
               target="_blank"
               rel="noopener noreferrer"
-              aria-label={t('contactPage.aria.mapLink')}
               className={linkClass}
             >
               <ExternalLink size={16} aria-hidden="true" /> {t('contactPage.infoCards.location.mapLink')}
@@ -128,7 +127,6 @@ const ContactUs = () => {
             <p className="d2-muted">{t('contactPage.infoCards.call.subtitle')}</p>
             <a
               href="tel:+919759991759"
-              aria-label={t('contactPage.aria.callLink')}
               className={linkClass}
             >
               <Phone size={16} aria-hidden="true" /> {t('contactPage.infoCards.call.tapCall')}
@@ -143,7 +141,6 @@ const ContactUs = () => {
             <p className="d2-muted">{t('contactPage.infoCards.email.subtitle')}</p>
             <a
               href="mailto:shrimac.70@gmail.com"
-              aria-label={t('contactPage.aria.emailLink')}
               className={linkClass}
             >
               <Mail size={16} aria-hidden="true" /> {t('contactPage.infoCards.email.sendEmail')}
@@ -312,7 +309,6 @@ const ContactUs = () => {
                 <button
                   type="submit"
                   disabled={loading}
-                  aria-label={t('contactPage.aria.submitForm')}
                   className={`d2-btn-dark w-full sm:w-auto text-lg ${focusRing}`}
                 >
                   {loading
@@ -338,7 +334,6 @@ const ContactUs = () => {
                   href="https://share.google/2OjB5Z1Jnb85ztMvy"
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label={t('contactPage.aria.mapLink')}
                   className="inline-flex items-center gap-1.5 min-h-[44px] text-sm font-bold text-emerald-700 underline underline-offset-4 decoration-2 hover:text-ink"
                 >
                   <ExternalLink size={14} aria-hidden="true" /> {t('contactPage.map.openMaps')}
@@ -403,14 +398,12 @@ const ContactUs = () => {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <a
                 href="tel:+919759991759"
-                aria-label={t('contactPage.aria.callLink')}
                 className={`d2-btn-haldi ${focusRing}`}
               >
                 <Phone size={18} aria-hidden="true" /> {t('contactPage.cta.callNow')}
               </a>
               <a
                 href="mailto:shrimac.70@gmail.com"
-                aria-label={t('contactPage.aria.emailLink')}
                 className={`d2-btn-outline ${focusRing}`}
               >
                 <Mail size={18} aria-hidden="true" /> {t('contactPage.cta.emailUs')}
@@ -450,7 +443,7 @@ const ContactUs = () => {
           <div className="flex flex-col gap-1.5">
             <h2 className="text-3xl md:text-[2.4rem] leading-tight">{t('contactPage.banner.heading')}</h2>
             <p className="text-emerald-100 text-lg">{t('contactPage.banner.quote')}</p>
-            <p className="text-haldi text-sm font-bold tracking-wider uppercase">{t('contactPage.banner.attribution')}</p>
+            <p className="text-[#F5C451] text-sm font-bold tracking-wider uppercase">{t('contactPage.banner.attribution')}</p>
           </div>
         </div>
       </section>

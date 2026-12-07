@@ -11,7 +11,7 @@ import { CLINIC_PHONE, whatsappLink } from '../lib/contact';
 
 // Phones: the column heading toggles its list (folded by default); md and up: always open.
 const FoldHeading = ({ id, open, onToggle, children }) => (
-  <h4 className="text-white font-bold text-base mb-3 md:mb-6">
+  <h2 className="text-white font-bold text-base mb-3 md:mb-6">
     <button
       type="button"
       onClick={onToggle}
@@ -23,7 +23,7 @@ const FoldHeading = ({ id, open, onToggle, children }) => (
       <span className="flex-1">{children}</span>
       <ChevronDown size={18} aria-hidden="true" className={`md:hidden transition-transform duration-300 ${open ? "rotate-180" : ""}`} />
     </button>
-  </h4>
+  </h2>
 );
 
 const Footer = () => {
@@ -120,10 +120,10 @@ const Footer = () => {
 
           {/* Contact */}
           <div className="footer-col col-span-2 sm:col-span-1">
-            <h4 className="text-white font-bold text-base mb-3 md:mb-6 flex items-center gap-2">
+            <h2 className="text-white font-bold text-base mb-3 md:mb-6 flex items-center gap-2">
               <span className="w-6 h-0.5 bg-emerald-500 inline-block rounded-full"/>
               {t('footer.clinic.heading')}
-            </h4>
+            </h2>
             <ul className="space-y-2.5 md:space-y-4 text-sm">
               <li className="flex gap-3 items-start">
                 <MapPin size={16} className="text-emerald-400 mt-0.5 shrink-0"/>

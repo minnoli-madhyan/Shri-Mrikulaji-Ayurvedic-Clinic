@@ -57,7 +57,7 @@ const QuickActions = () => {
             <Phone size={20} aria-hidden="true" />
             {t('quickActions.call')}
           </a>
-          <a href={waHref} target="_blank" rel="noopener noreferrer" className={`${itemCls} text-[#128C7E]`}>
+          <a href={waHref} target="_blank" rel="noopener noreferrer" className={`${itemCls} text-[#075E54]`}>
             <MessageCircle size={20} aria-hidden="true" />
             {t('quickActions.whatsapp')}
           </a>

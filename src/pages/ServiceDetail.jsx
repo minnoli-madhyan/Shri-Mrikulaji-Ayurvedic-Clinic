@@ -13,7 +13,7 @@ import { CLINIC_PHONE, whatsappLink } from "../lib/contact";
 import { SERVICE_GROUPS, SLUG_ICON, groupOf, localized, splitItem } from "../data/services";
 import { usePageMeta } from "../seo/usePageMeta";
 import { useJsonLd } from "../seo/useJsonLd";
-import { absoluteUrl, SITE_NAME } from "../seo/site";
+import { absoluteUrl, ogImage, SITE_NAME } from "../seo/site";
 
 const ServiceDetail = () => {
   const { slug } = useParams();
@@ -36,6 +36,7 @@ const ServiceDetail = () => {
     title: L ? `${L.title} — ${SITE_NAME}` : t("servicesPage.meta.title"),
     description: L ? [L.short, L.description].filter(Boolean).join(" ").slice(0, 158) : t("servicesPage.meta.description"),
     path,
+    image: ogImage("services"),
     index: !!svc || loading,
   });
   useJsonLd(

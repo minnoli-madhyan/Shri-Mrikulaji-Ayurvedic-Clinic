@@ -7,20 +7,21 @@
 // The public domain. Change it here (or set VITE_SITE_URL) if the site moves.
 export const SITE_URL = 'https://shrimac.com';
 export const SITE_NAME = 'Shree Mrikula Ji Ayurvedic Clinic';
-export const DEFAULT_IMAGE = '/images/og-cover.jpg'; // 1200×630, for link previews
+export const DEFAULT_IMAGE = '/images/og/home.jpg'; // 1200×630, for link previews (made by scripts/og/make-og.cjs)
+export const ogImage = (name) => (name ? `/images/og/${name}.jpg` : DEFAULT_IMAGE);
 
 // Public routes. `key` is the translation prefix holding { title, description }.
 // `index: false` → <meta name="robots" content="noindex"> and left out of the sitemap.
 export const ROUTE_META = {
   '/':                { key: 'meta',             index: true,  priority: 1.0, changefreq: 'weekly' },
-  '/prakriti':        { key: 'prakriti.meta',    index: true,  priority: 0.9, changefreq: 'monthly' },
-  '/doctors':         { key: 'doctorsPage.meta', index: true,  priority: 0.8, changefreq: 'monthly' },
-  '/services':        { key: 'servicesPage.meta', index: true, priority: 0.8, changefreq: 'monthly' },
-  '/appointment':     { key: 'appointmentPage.meta', index: true, priority: 0.8, changefreq: 'monthly' },
-  '/products':        { key: 'products.meta',    index: true,  priority: 0.7, changefreq: 'weekly' },
-  '/about':           { key: 'aboutPage.meta',   index: true,  priority: 0.6, changefreq: 'yearly' },
-  '/contact':         { key: 'contactPage.meta', index: true,  priority: 0.6, changefreq: 'yearly' },
-  '/blogs':           { key: 'blogsPage.meta',   index: true,  priority: 0.6, changefreq: 'weekly' },
+  '/prakriti':        { key: 'prakriti.meta',    index: true, og: 'prakriti',  priority: 0.9, changefreq: 'monthly' },
+  '/doctors':         { key: 'doctorsPage.meta', index: true, og: 'doctors',  priority: 0.8, changefreq: 'monthly' },
+  '/services':        { key: 'servicesPage.meta', index: true, og: 'services', priority: 0.8, changefreq: 'monthly' },
+  '/appointment':     { key: 'appointmentPage.meta', index: true, og: 'appointment', priority: 0.8, changefreq: 'monthly' },
+  '/products':        { key: 'products.meta',    index: true, og: 'products',  priority: 0.7, changefreq: 'weekly' },
+  '/about':           { key: 'aboutPage.meta',   index: true, og: 'about',  priority: 0.6, changefreq: 'yearly' },
+  '/contact':         { key: 'contactPage.meta', index: true, og: 'contact',  priority: 0.6, changefreq: 'yearly' },
+  '/blogs':           { key: 'blogsPage.meta',   index: true, og: 'blogs',  priority: 0.6, changefreq: 'weekly' },
   // Personal / in-progress pages: reachable, but never indexed
   '/prakriti/assess': { key: 'prakriti.meta',    index: false },
   '/cart':            { key: 'cart.meta',        index: false },
@@ -34,8 +35,8 @@ export const PREFIX_META = [
   { prefix: '/doctor-dashboard', key: 'meta', index: false },
   { prefix: '/reset-password',   key: 'meta', index: false },
   // Treatment pages and blog posts set their own title/description once loaded (usePageMeta)
-  { prefix: '/services/', key: 'servicesPage.meta', index: true, dynamic: true },
-  { prefix: '/blogs/', key: 'blogsPage.meta', index: true, dynamic: true },
+  { prefix: '/services/', key: 'servicesPage.meta', index: true, dynamic: true, og: 'services' },
+  { prefix: '/blogs/', key: 'blogsPage.meta', index: true, dynamic: true, og: 'blogs' },
 ];
 
 export function routeMetaFor(pathname) {

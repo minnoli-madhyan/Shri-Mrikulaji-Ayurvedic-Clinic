@@ -9,7 +9,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {
-  SITE_URL, SITE_NAME, DEFAULT_IMAGE, ROUTE_META, CLINIC_JSONLD, WEBSITE_JSONLD,
+  SITE_URL, SITE_NAME, ogImage, ROUTE_META, CLINIC_JSONLD, WEBSITE_JSONLD,
 } from '../src/seo/site.js';
 
 const esc = (s = '') =>
@@ -22,7 +22,7 @@ function jsonLdTag(data) {
   return `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`;
 }
 
-function headFor({ title, description, url, index, image, type = 'website' }) {
+function headFor({ title, description, url, index, image, imageAlt, type = 'website' }) {
   const img = image.startsWith('http') ? image : SITE_URL + image;
   return [
     `<title>${esc(title)}</title>`,
@@ -37,13 +37,14 @@ function headFor({ title, description, url, index, image, type = 'website' }) {
     `<meta property="og:image" content="${esc(img)}" />`,
     `<meta property="og:image:width" content="1200" />`,
     `<meta property="og:image:height" content="630" />`,
-    `<meta property="og:image:alt" content="${esc(SITE_NAME)}" />`,
+    `<meta property="og:image:alt" content="${esc(imageAlt || SITE_NAME)}" />`,
     `<meta property="og:locale" content="en_IN" />`,
     `<meta property="og:locale:alternate" content="hi_IN" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
     `<meta name="twitter:title" content="${esc(title)}" />`,
     `<meta name="twitter:description" content="${esc(description)}" />`,
     `<meta name="twitter:image" content="${esc(img)}" />`,
+    `<meta name="twitter:image:alt" content="${esc(imageAlt || SITE_NAME)}" />`,
   ].join('\n    ');
 }
 
@@ -133,14 +134,16 @@ function llmsFiles({ en, services, doctors }) {
     ['Ayurvedic products', '/products'], ['About the clinic', '/about'], ['Contact', '/contact'], ['Articles', '/blogs'],
   ].map(([t, p]) => line(`[${t}](${SITE_URL}${p})`));
   const short = [
-    `# ${c.name}`, '', `> ${c.description}`, '', '## Key facts', ...facts, '', '## Treatments', ...svcLinks, '', '## Pages', ...pages, '',
+    `# ${c.name}`, '', `> ${c.description}`, '', '## Key facts', ...facts, '',
+    // Treatment pages exist only for treatments marked visible in the DB; otherwise list what the clinic treats.
+    '## Treatments', ...(svcLinks.length ? svcLinks : c.knowsAbout.filter((k) => k !== 'Ayurveda').map(line)), '', '## Pages', ...pages, '',
     '## More', line(`[Full details for AI assistants](${SITE_URL}/llms-full.txt)`), '',
   ].join('\n');
   const faq = (en.faq?.items || []).flatMap((q) => [`### ${q.q}`, q.a, '']);
   const steps = (en.process?.steps || []).map((st, i) => `${i + 1}. **${st.title}** — ${st.text}`);
   const docs = doctors.flatMap((d) => [`### ${d.name}`, [d.tag, d.specialty, d.experience && `Experience: ${d.experience}`].filter(Boolean).join(' · '), d.bio || '', d.availability ? `Availability: ${d.availability}` : '', '']).filter((x, i, arr) => x !== '' || arr[i - 1] !== '');
   const full = [
-    short, '## How a visit works', ...steps, '', '## Doctors (Vaidyas)', ...docs, '## Treatments in detail',
+    short, '## How a visit works', ...steps, '', '## Doctors (Vaidyas)', ...docs, ...(services.length ? ['## Treatments in detail'] : []),
     ...services.flatMap((sv) => [`### ${sv.title_en}`, `URL: ${SITE_URL}/services/${sv.slug}`, sv.short_description || '', sv.description_en || '', ...(Array.isArray(sv.items_en) ? sv.items_en.map((it) => `- ${it}`) : []), '']),
     '## Frequently asked questions', ...faq,
     '## Notes', line('Ayurvedic care and consultation. Results vary from person to person. The Prakriti Check is a self-assessment, not a diagnosis.'), '',
@@ -185,7 +188,18 @@ export default function seoPlugin() {
     async closeBundle() {
       const indexPath = path.join(outDir, 'index.html');
       if (!fs.existsSync(indexPath)) return;
-      const base = fs.readFileSync(indexPath, 'utf8');
+      // Preload the heading font (Rozha One, Latin; its hashed name is only known after the build), so
+      // big headings do not re-wrap when it arrives (layout shift). Body fonts are left to load normally,
+      // as preloading them slows the hero photo on phones.
+      const FONT_FILES = [/^rozha-one-latin-400-normal-.*.woff2$/];
+      const assetFiles = fs.existsSync(path.join(outDir, 'assets')) ? fs.readdirSync(path.join(outDir, 'assets')) : [];
+      const fontPreloads = FONT_FILES
+        .map((re) => assetFiles.find((f) => re.test(f)))
+        .filter(Boolean)
+        .map((f) => `<link rel="preload" as="font" type="font/woff2" href="/assets/${f}" crossorigin />`)
+        .join('\n    ');
+      const rawBase = fs.readFileSync(indexPath, 'utf8');
+      const base = fontPreloads ? rawBase.replace('</head>', `    ${fontPreloads}\n  </head>`) : rawBase;
       const en = JSON.parse(fs.readFileSync(path.join(root, 'src/locales/en/translation.json'), 'utf8'));
       const today = new Date().toISOString().slice(0, 10);
 
@@ -194,7 +208,7 @@ export default function seoPlugin() {
         const description = extra.description || get(en, `${meta.key}.description`) || get(en, 'meta.description');
         return withHead(base, headFor({
           title, description, url: SITE_URL + (route === '/' ? '/' : route), index: meta.index,
-          image: extra.image || DEFAULT_IMAGE, type: extra.type,
+          image: extra.image || ogImage(meta.og), type: extra.type, imageAlt: extra.imageAlt || title,
         }));
       };
 
@@ -212,7 +226,7 @@ export default function seoPlugin() {
       const storage = env.VITE_SUPABASE_URL ? `${env.VITE_SUPABASE_URL}/storage/v1/object/public/` : '';
       for (const b of blogs) {
         const plain = String(b.subheading || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
-        const html = pageFor(`/blogs/${b.slug}`, { key: 'blogsPage.meta', index: true }, {
+        const html = pageFor(`/blogs/${b.slug}`, { key: 'blogsPage.meta', index: true, og: 'blogs' }, {
           title: b.title ? `${b.title} — ${SITE_NAME}` : undefined,
           description: plain ? plain.slice(0, 158) : undefined,
           image: b.image_path && storage ? (b.image_path.startsWith('http') ? b.image_path : `${storage}blog-images/${b.image_path}`) : undefined,
@@ -227,7 +241,7 @@ export default function seoPlugin() {
       const services = await fetchServices(env);
       console.log('[seo] supabase env:', env.VITE_SUPABASE_URL ? 'url set' : 'url MISSING', env.VITE_SUPABASE_ANON_KEY ? 'key set' : 'key MISSING', '· treatments fetched:', services.length);
       for (const sv of services) {
-        const html = pageFor(`/services/${sv.slug}`, { key: 'servicesPage.meta', index: true }, {
+        const html = pageFor(`/services/${sv.slug}`, { key: 'servicesPage.meta', index: true, og: 'services' }, {
           title: sv.title_en ? `${sv.title_en} — ${SITE_NAME}` : undefined,
           description: [sv.short_description, sv.description_en].filter(Boolean).join(' ').slice(0, 158) || undefined,
         });
@@ -268,8 +282,8 @@ export default function seoPlugin() {
       fs.writeFileSync(path.join(outDir, 'sitemap.xml'), sitemap);
 
       // robots.txt
-      const robots = [
-        'User-agent: *',
+      // AI search / answer engines are welcome on public pages (same rules as everyone else).
+      const rules = [
         'Allow: /',
         'Disallow: /admin-dashboard',
         'Disallow: /doctor-dashboard',
@@ -278,7 +292,12 @@ export default function seoPlugin() {
         'Disallow: /history',
         'Disallow: /prakriti/assess',
         'Disallow: /prakriti/report/',
-        '',
+      ];
+      const aiBots = ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-User', 'Claude-SearchBot', 'PerplexityBot', 'Google-Extended', 'Applebot-Extended', 'Bingbot'];
+      const robots = [
+        'User-agent: *', ...rules, '',
+        '# AI assistants and answer engines', ...aiBots.map((b) => `User-agent: ${b}`), ...rules, '',
+        `# Short facts for AI assistants: ${SITE_URL}/llms.txt`,
         `Sitemap: ${SITE_URL}/sitemap.xml`,
         '',
       ].join('\n');

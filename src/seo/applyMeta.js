@@ -58,6 +58,8 @@ export function applyMeta({ title, description, path, image, index = true, type 
   if (title) setMetaTag('property', 'og:title', title);
   if (description) setMetaTag('property', 'og:description', description);
   setMetaTag('property', 'og:image', img);
+  setMetaTag('property', 'og:image:alt', title || SITE_NAME);
+  setMetaTag('name', 'twitter:image:alt', title || SITE_NAME);
   setMetaTag('property', 'og:locale', lang === 'hi' ? 'hi_IN' : 'en_IN');
   setMetaTag('name', 'twitter:card', 'summary_large_image');
   if (title) setMetaTag('name', 'twitter:title', title);

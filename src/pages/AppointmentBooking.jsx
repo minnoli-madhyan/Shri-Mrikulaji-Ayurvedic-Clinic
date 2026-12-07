@@ -19,7 +19,7 @@ import AnswerBox from '../components/AnswerBox';
 import { supabase } from '../lib/supabase';
 import { peekBookingNote, clearBookingNote } from '../features/prakriti/bookingNote';
 import { isValidIndianMobile, isValidPersonName } from '../lib/validation';
-import { doctorPhoto } from '../lib/doctorPhoto';
+import { doctorPhoto, doctorSrcSet } from '../lib/doctorPhoto';
 
 /* ─────────────────────────────────────────────────────────────
    Language-aware doctor name helper
@@ -1000,7 +1000,7 @@ const DoctorOption = ({ doc, selected, onSelect }) => {
         selected ? 'bg-ink text-white border-ink' : 'bg-emerald-700 text-white border-haldi'
       }`}>
         {doctorPhoto(doc)
-          ? <img src={doctorPhoto(doc)} alt="" className="w-full h-full object-cover object-top" />
+          ? <img src={doctorPhoto(doc)} srcSet={doctorSrcSet(doc)} sizes="96px" alt="" className="w-full h-full object-cover object-top" />
           : (doc.initials || doc.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase())}
       </div>
       <div className="flex-1 min-w-0">

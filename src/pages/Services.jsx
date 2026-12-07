@@ -3,11 +3,10 @@
 // Layout: PageHeader, the treatments explorer (group tabs → each treatment's own page),
 // then the Pathya / Apathya (parhez) diet section.
 
-import React, { useState } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronRight, Utensils, CheckCircle2, Ban, XCircle, Sparkles } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { useGSAP } from '../hooks/useGSAP';
 import { useServices } from '../hooks/useServices';
 import LoadError from '../components/LoadError';
 import PageHeader from '../components/PageHeader';
@@ -35,22 +34,8 @@ const SkeletonCard = () => (
 const Services = () => {
   const { t, i18n }      = useTranslation();
   const lang             = i18n.language;           // 'en' | 'hi'
-  const [, setShowScrollTop] = useState(false);
-
   // ── Data ────────────────────────────────────────────────────
   const { services, loading, error } = useServices();
-
-  // ── Scroll-top listener ─────────────────────────────────────
-  useGSAP(() => {
-    const h = () => setShowScrollTop(window.scrollY > 400);
-    window.addEventListener('scroll', h);
-    return () => window.removeEventListener('scroll', h);
-  }, []);
-
-  useGSAP((gsap, ScrollTrigger) => {
-    if (!ScrollTrigger || loading) return;
-    ScrollTrigger.refresh();
-  }, [loading, services]);
 
   return (
     <div className="bg-paper text-ink min-h-screen">

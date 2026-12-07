@@ -12,7 +12,7 @@
     <meta property="og:title" content="Shree Mrikula Ji Ayurvedic Clinic, Sikandra Rao (Hathras)" />
     <meta property="og:description" content="Ayurvedic clinic in Sikandra Rao, Hathras, run by three generations of one family since 1975. Consult at the clinic or online." />
     <meta property="og:url" content="https://shrimac.com/" />
-    <meta property="og:image" content="https://shrimac.com/images/og-cover.jpg" />
+    <meta property="og:image" content="https://shrimac.com/images/og/home.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
     <!-- seo:end -->
     <meta name="theme-color" content="#1E5B3A" />
@@ -31,17 +31,9 @@
     <!-- Structured data (MedicalClinic + WebSite), injected from src/seo/site.js at build -->
     <!-- seo:jsonld -->
 
-    <!-- Preconnect for performance -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Rozha+One&family=Mukta:wght@400;500;600;700;800&display=swap"
-      rel="stylesheet"
-    />
-    <!-- GSAP (used via window.gsap in src/hooks/useGSAP.js); defer keeps it from blocking first paint -->
-    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-    <link rel="preload" as="image" href="/images/about-bg.webp" type="image/webp" media="(min-width: 1024px)" />
+    <!-- Hero photo: phones get the 800px copy, large screens the full one (matches Hero.jsx) -->
+    <link rel="preload" as="image" href="/images/about-bg-800.webp" imagesrcset="/images/about-bg-800.webp 800w, /images/about-bg.webp 1600w" imagesizes="100vw" type="image/webp" fetchpriority="high" media="(max-width: 1023px)" />
+    <link rel="preload" as="image" href="/images/about-bg.webp" type="image/webp" fetchpriority="high" media="(min-width: 1024px)" />
   </head>
   <body>
     <div id="root"></div>

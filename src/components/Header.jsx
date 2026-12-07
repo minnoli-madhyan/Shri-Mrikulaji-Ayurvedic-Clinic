@@ -83,7 +83,7 @@ const Header = () => {
 
         <div className="d2-x py-2.5 flex items-center justify-between lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-6">
           {/* Logo */}
-          <Link to="/" className="flex items-center gap-2 sm:gap-3 min-w-0 justify-self-start" aria-label={t("nav.home")}>
+          <Link to="/" className="flex items-center gap-2 sm:gap-3 min-w-0 justify-self-start">
             <img
               src="/images/SMAC_logo.webp"
               alt=""

@@ -73,8 +73,16 @@ const NadiPulse = () => {
     });
     if (svgRef.current) io.observe(svgRef.current);
     document.addEventListener("visibilitychange", resume);
-    resume();
+    // Start moving once the page has finished loading, so the animation does not compete with it.
+    const idle = window.requestIdleCallback || ((cb) => setTimeout(cb, 1200));
+    const cancelIdle = window.cancelIdleCallback || clearTimeout;
+    let idleId = 0;
+    const startWhenIdle = () => { idleId = idle(resume, { timeout: 3000 }); };
+    if (document.readyState === "complete") startWhenIdle();
+    else window.addEventListener("load", startWhenIdle, { once: true });
     return () => {
+      cancelIdle(idleId);
+      window.removeEventListener("load", startWhenIdle);
       cancelAnimationFrame(raf);
       io.disconnect();
       document.removeEventListener("visibilitychange", resume);

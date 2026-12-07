@@ -10,6 +10,7 @@
 
 import { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase';
+import { seeded, record } from '../lib/pageData';
 import { deleteBlogImage } from '../lib/blogStorage';
 
 
@@ -20,8 +21,8 @@ import { deleteBlogImage } from '../lib/blogStorage';
    const { blogs, loading, error } = useBlogs();
 ───────────────────────────────────────────────────────────── */
 export const useBlogs = () => {
-  const [blogs,   setBlogs]   = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [blogs,   setBlogs]   = useState(() => seeded('blogs') ?? []);
+  const [loading, setLoading] = useState(() => seeded('blogs') === undefined);
   const [error,   setError]   = useState(null);
 
   useEffect(() => {
@@ -33,7 +34,7 @@ export const useBlogs = () => {
         .order('created_at', { ascending: false });
 
       if (error) setError(error.message);
-      else       setBlogs(data || []);
+      else       { setBlogs(data || []); record('blogs', data || []); }
       setLoading(false);
     };
     fetchBlogs();

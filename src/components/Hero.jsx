@@ -5,6 +5,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { motion as Motion, useReducedMotion } from "framer-motion";
+import { skipIntro } from "../lib/prerendered";
 import { Calendar, Phone, Award, Users, Clock, ShieldCheck } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { CLINIC_PHONE } from "../lib/contact";
@@ -17,7 +18,7 @@ const EASE = [0.2, 0.8, 0.2, 1];
 
 const Hero = () => {
   const { t, i18n } = useTranslation();
-  const reduce = useReducedMotion();
+  const reduce = useReducedMotion() || skipIntro();
   const lang = i18n.language?.split("-")[0] === "hi" ? "hi" : "en";
   const tOther = i18n.getFixedT(lang === "hi" ? "en" : "hi");
   const words = t("hero2.headline").split(" ");
@@ -43,11 +44,11 @@ const Hero = () => {
           aria-hidden="true"
         >
           <div className="relative h-[210px] sm:h-[340px] overflow-hidden border-b-2 border-ink">
-            <img src="/images/about-bg.webp" alt="" className="w-full h-full object-cover object-[50%_60%]" fetchPriority="high" />
+            <img src="/images/about-bg-800.webp" srcSet="/images/about-bg-800.webp 800w, /images/about-bg.webp 1600w" sizes="100vw" alt="" className="w-full h-full object-cover object-[50%_60%]" fetchPriority="high" />
             <div className="absolute left-4 md:left-8 bottom-3 flex items-center gap-2 bg-paper/95 border-2 border-ink rounded-full pl-1 pr-3 py-1">
               <div className="flex -space-x-2.5">
                 {["Rajendra_singh", "Lalitendra_Singh", "Mridul_Sengar"].map((p) => (
-                  <img key={p} src={`/images/doctors/${p}.webp`} alt="" className="w-9 h-9 rounded-full object-cover object-top border-2 border-haldi bg-emerald-700" />
+                  <img key={p} src={`/images/doctors/thumb/${p}.webp?v=2`} alt="" className="w-9 h-9 rounded-full object-cover object-top border-2 border-haldi bg-emerald-700" />
                 ))}
               </div>
               <span className="font-bold text-ink text-xs leading-tight">{t("aboutPage.standout.items.2")}</span>
@@ -111,13 +112,13 @@ const Hero = () => {
         >
           <div className="hidden lg:block absolute right-0 bottom-0 w-[80%] h-[62%] bg-haldi rounded-2xl p-3 rotate-[1.5deg]" aria-hidden="true">
             <Parallax strength={18} className="w-full h-full rounded-[10px] -rotate-[1.5deg]">
-              <img src="/images/about-bg.webp" alt="" className="w-full h-full object-cover object-[50%_55%]" fetchPriority="high" />
+              <img src="/images/about-bg.webp" alt="" loading="lazy" className="w-full h-full object-cover object-[50%_55%]" />
             </Parallax>
             {/* the three generations of Vaidyas */}
             <div className="absolute bottom-6 right-6 -rotate-[1.5deg] flex items-center gap-3 bg-paper/95 border-2 border-ink rounded-full pl-2 pr-4 py-1.5 shadow-[4px_4px_0_#1C1A17]">
               <div className="flex -space-x-3">
                 {["Rajendra_singh", "Lalitendra_Singh", "Mridul_Sengar"].map((p) => (
-                  <img key={p} src={`/images/doctors/${p}.webp`} alt="" loading="lazy" className="w-11 h-11 rounded-full object-cover object-top border-2 border-haldi bg-emerald-700" />
+                  <img key={p} src={`/images/doctors/thumb/${p}.webp?v=2`} alt="" loading="lazy" className="w-11 h-11 rounded-full object-cover object-top border-2 border-haldi bg-emerald-700" />
                 ))}
               </div>
               <span className="font-bold text-ink text-sm leading-tight">{t("hero.badge")}</span>
@@ -132,7 +133,7 @@ const Hero = () => {
       <ConcernPicker />
 
       {/* Trust strip: four quick facts */}
-      <dl className="d2-x mt-6 md:mt-12">
+      <div className="d2-x mt-6 md:mt-12">
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-[2px] bg-ink border-2 border-ink rounded-xl overflow-hidden">
           {[
             { icon: Award, value: t("trustStrip.yearsValue"), label: t("trustStrip.yearsLabel") },
@@ -145,14 +146,13 @@ const Hero = () => {
                 {React.createElement(icon, { size: 18 })}
               </span>
               <div className="min-w-0">
-                <dt className="sr-only">{label}</dt>
-                <dd className="font-display text-ink text-[1.05rem] md:text-3xl leading-none whitespace-nowrap"><CountUp value={value} /></dd>
-                <dd className="d2-muted text-xs md:text-base mt-0.5 md:mt-1 leading-tight">{label}</dd>
+                <p className="font-display text-ink text-[1.05rem] md:text-3xl leading-none whitespace-nowrap"><CountUp value={value} /></p>
+                <p className="d2-muted text-xs md:text-base mt-0.5 md:mt-1 leading-tight">{label}</p>
               </div>
             </div>
           ))}
         </div>
-      </dl>
+      </div>
     </section>
   );
 };

@@ -10,7 +10,7 @@ import { useTranslation } from 'react-i18next';
 import { useDoctors } from '../hooks/useDoctors';
 import PageHeader from '../components/PageHeader';
 import AnswerBox from '../components/AnswerBox';
-import { doctorPhoto } from '../lib/doctorPhoto';
+import { doctorPhoto, doctorSrcSet } from '../lib/doctorPhoto';
 import { useJsonLd } from '../seo/useJsonLd';
 import { doctorsJsonLd } from '../seo/schemas';
 
@@ -66,7 +66,7 @@ const FounderCard = ({ doc, onBook }) => {
     <article className="d2-band grid grid-cols-[96px_minmax(0,1fr)] lg:grid-cols-[320px_minmax(0,1fr)] gap-x-4 gap-y-3 lg:gap-x-10 lg:gap-y-4 p-4 md:p-8 lg:p-10 mb-6 md:mb-10">
       <div className="w-[96px] lg:w-[320px] aspect-[4/5] rounded-xl lg:rounded-2xl border-[3px] lg:border-4 border-haldi bg-emerald-800 overflow-hidden self-start lg:row-span-6">
         {photo
-          ? <img src={photo} alt={name} className="w-full h-full object-cover object-top" />
+          ? <img src={photo} srcSet={doctorSrcSet(doc)} sizes="(min-width: 1024px) 320px, 96px" alt={name} className="w-full h-full object-cover object-top" />
           : <span className="w-full h-full flex items-center justify-center font-display text-3xl lg:text-6xl">{doc.initials}</span>}
       </div>
 
@@ -156,7 +156,7 @@ const DoctorCard = ({ doc, onBook }) => {
       <div className="flex items-start gap-3 md:gap-4 p-4 md:p-6">
         <div className="w-[72px] h-[88px] md:w-24 md:h-28 rounded-xl border-[3px] border-haldi shrink-0 bg-emerald-700 flex items-center justify-center overflow-hidden">
           {doctorPhoto(doc)
-            ? <img src={doctorPhoto(doc)} alt={displayName} loading="lazy" className="w-full h-full object-cover object-top" />
+            ? <img src={doctorPhoto(doc)} srcSet={doctorSrcSet(doc)} sizes="96px" alt={displayName} loading="lazy" className="w-full h-full object-cover object-top" />
             : <span className="font-display text-white text-3xl">{doc.initials}</span>
           }
         </div>

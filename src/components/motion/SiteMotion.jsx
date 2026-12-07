@@ -12,6 +12,9 @@
 import React, { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { motion as Motion, useScroll, useSpring, useReducedMotion } from "framer-motion";
+import { skipIntro, markNavigated } from "../../lib/prerendered";
+
+let firstPath = null;
 
 const ITEM_SEL = ":scope ul > li, :scope ol > li, :scope .grid > *, :scope dl > div";
 
@@ -20,8 +23,11 @@ function useScrollReveal() {
   const reduce = useReducedMotion();
 
   useEffect(() => {
+    if (firstPath === null) firstPath = pathname;
+    else if (pathname !== firstPath) markNavigated();
     const main = document.querySelector("main");
-    if (!main || reduce || typeof IntersectionObserver === "undefined") {
+    // A prerendered first page is already on screen: do not hide and re-reveal it.
+    if (!main || reduce || skipIntro() || typeof IntersectionObserver === "undefined") {
       document.documentElement.classList.remove("rv-on");
       return undefined;
     }
