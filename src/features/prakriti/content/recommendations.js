@@ -245,12 +245,12 @@ export const ITEMS = {
     tags: [],
   },
   'vihara.groundingYoga': {
-    en: 'Slow, calming yoga — mountain pose, tree pose, child pose (Tadasana, Vrikshasana, Balasana)',
+    en: 'Slow, calming yoga — Tadasana, Vrikshasana, Balasana (mountain, tree and child pose)',
     hi: 'धीमा, मन को शांत करने वाला योग (जैसे ताड़ासन, वृक्षासन, बालासन)',
     tags: [],
   },
   'vihara.nadiShodhana': {
-    en: 'Alternate-nostril breathing (Anulom-Vilom / Nadi Shodhana), 5–10 minutes',
+    en: 'Anulom-Vilom / Nadi Shodhana (alternate-nostril breathing), 5–10 minutes',
     hi: 'नाड़ी शोधन (अनुलोम-विलोम) प्राणायाम, 5–10 मिनट',
     tags: [],
   },
@@ -280,13 +280,13 @@ export const ITEMS = {
     tags: ['highIntensity'],
   },
   'vihara.suryaNamaskar': {
-    en: 'Sun salutation (Surya Namaskar)',
+    en: 'Surya Namaskar (sun salutation)',
     hi: 'सूर्य नमस्कार',
     tags: [],
   },
   // Vigorous breathing; kept off for red flags (BP, heart, pregnancy) and age ≥ 65.
   'vihara.kapalbhati': {
-    en: 'Fast belly breathing (Kapalbhati)',
+    en: 'Kapalbhati (fast belly breathing)',
     hi: 'कपालभाति (तेज़ी से साँस बाहर छोड़ना)',
     tags: ['highIntensity'],
   },

@@ -1125,10 +1125,10 @@
       "adaptiveNote": "We asked {{answered}} of {{total}} questions about your nature — the rest would not have changed your result.",
       "sections": {
         "summary": "Summary",
-        "prakriti": "Your body type (Prakriti)",
-        "vikriti": "What is out of balance right now",
+        "prakriti": "Your Prakriti (Your Body Type)",
+        "vikriti": "Vikriti (What Is Out of Balance Right Now)",
         "body": "Your body numbers (estimates)",
-        "dhatuAgni": "Body and digestion",
+        "dhatuAgni": "Dhatu & Agni (Body & Digestion)",
         "plan": "Your plan"
       },
       "doshas": {
@@ -1137,8 +1137,8 @@
         "K": "Kapha"
       },
       "compare": {
-        "prakriti": "Body type — since birth (Prakriti)",
-        "vikriti": "Last 2 weeks (Vikriti)",
+        "prakriti": "Prakriti (Body Type — Since Birth)",
+        "vikriti": "Vikriti (Last 2 Weeks)",
         "vikritiNote": "The first bar shows your body type in percent. The second shows how many of the 6 questions about the last 2 weeks point to each type — it is a count, not a percent."
       },
       "prakritiTypes": {
@@ -1167,7 +1167,7 @@
           "desc": "You feel the cold and changes easily. Warm food and a steady routine suit you best."
         },
         "tridosha": {
-          "name": "All three in balance (Tridosha)",
+          "name": "Tridosha (All Three in Balance)",
           "desc": "All three types are about equal in you. A regular routine that follows the seasons keeps you balanced."
         }
       },
@@ -1184,10 +1184,10 @@
       },
       "dhatu": {
         "names": {
-          "meda": "Body fat (Meda)",
-          "mamsa": "Muscle (Mamsa)",
-          "asthi": "Bones and joints (Asthi)",
-          "rasa": "Body fluids and nourishment (Rasa)"
+          "meda": "Meda (Body Fat)",
+          "mamsa": "Mamsa (Muscle)",
+          "asthi": "Asthi (Bones & Joints)",
+          "rasa": "Rasa (Body Fluids & Nourishment)"
         },
         "status": {
           "kshaya": "Low",
@@ -1217,39 +1217,39 @@
         "thinFat": "Your weight looks normal but body fat looks high. Strength exercise matters more than dieting for you."
       },
       "agni": {
-        "title": "Digestion (Agni)",
+        "title": "Agni (Digestion)",
         "types": {
           "sama": {
-            "name": "Normal digestion (Sama Agni)",
+            "name": "Sama Agni (Normal Digestion)",
             "desc": "Digestion is regular and comfortable."
           },
           "vishama": {
-            "name": "Up-and-down digestion (Vishama Agni)",
+            "name": "Vishama Agni (Up-and-Down Digestion)",
             "desc": "Hunger and digestion keep changing, often with gas or a swollen stomach."
           },
           "tikshna": {
-            "name": "Fast digestion (Tikshna Agni)",
+            "name": "Tikshna Agni (Fast Digestion)",
             "desc": "Strong, fast digestion that can lead to acidity or burning."
           },
           "manda": {
-            "name": "Slow digestion (Manda Agni)",
+            "name": "Manda Agni (Slow Digestion)",
             "desc": "Slow digestion, with heaviness after meals."
           }
         }
       },
       "sharira": {
-        "title": "Body build",
+        "title": "Sharira (Body Build)",
         "types": {
           "karshya": {
-            "name": "Thin (Karshya)",
+            "name": "Karshya (Thin)",
             "desc": "Lighter than ideal. Eat well and build strength."
           },
           "madhyama": {
-            "name": "Medium (Madhyama)",
+            "name": "Madhyama (Medium)",
             "desc": "A healthy, balanced build."
           },
           "sthulata": {
-            "name": "Heavy (Sthulata)",
+            "name": "Sthulata (Heavy)",
             "desc": "Heavier than ideal. Move more and eat lighter food."
           }
         }
@@ -1379,9 +1379,9 @@
         "notDiagnosis": "Self-assessment — not a diagnosis",
         "profile": "Age {{age}} · {{sex}} · {{height}} cm · {{weight}} kg",
         "waist": "Waist {{waist}} cm",
-        "dosha": "Type (Dosha)",
+        "dosha": "Dosha (Type)",
         "status": "Status",
-        "dhatuTitle": "Body tissues (Dhatu)",
+        "dhatuTitle": "Dhatu (Body Tissues)",
         "dhatuCol": "Part of the body",
         "noteCol": "What it means",
         "estimatesNote": "All body figures are estimates worked out from your height, weight, age, sex and waist. They are not measurements.",
