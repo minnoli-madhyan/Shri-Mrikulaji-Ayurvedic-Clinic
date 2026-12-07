@@ -1122,13 +1122,13 @@
       "forName": "For {{name}}",
       "estimate": "estimate",
       "selfAssessment": "Self-assessment, not a diagnosis.",
-      "adaptiveNote": "Based on {{answered}} of {{total}} nature questions — the rest could not change your result.",
+      "adaptiveNote": "We asked {{answered}} of {{total}} questions about your nature — the rest would not have changed your result.",
       "sections": {
         "summary": "Summary",
-        "prakriti": "Your Prakriti",
-        "vikriti": "Current imbalance",
-        "body": "Body estimates",
-        "dhatuAgni": "Dhatu & Agni",
+        "prakriti": "Your body type (Prakriti)",
+        "vikriti": "What is out of balance right now",
+        "body": "Your body numbers (estimates)",
+        "dhatuAgni": "Body and digestion",
         "plan": "Your plan"
       },
       "doshas": {
@@ -1137,61 +1137,61 @@
         "K": "Kapha"
       },
       "compare": {
-        "prakriti": "Prakriti (since birth)",
-        "vikriti": "Vikriti (last 2 weeks)",
-        "vikritiNote": "Prakriti is shown in percent. Vikriti is not a percent: it counts how many of the 6 questions about the last 2 weeks point to each dosha."
+        "prakriti": "Body type — since birth (Prakriti)",
+        "vikriti": "Last 2 weeks (Vikriti)",
+        "vikritiNote": "The first bar shows your body type in percent. The second shows how many of the 6 questions about the last 2 weeks point to each type — it is a count, not a percent."
       },
       "prakritiTypes": {
         "vata": {
           "name": "Vata",
-          "desc": "Light, quick and creative by nature; you do best with warmth, regular meals and enough rest."
+          "desc": "Light and quick by nature (air type). You feel best with warmth, regular meals and enough rest."
         },
         "pitta": {
           "name": "Pitta",
-          "desc": "Sharp, focused and warm by nature; you do best when you stay cool and avoid skipping meals."
+          "desc": "Sharp and warm by nature (fire type). You feel best when you stay cool and do not skip meals."
         },
         "kapha": {
           "name": "Kapha",
-          "desc": "Steady, strong and calm by nature; you do best with daily activity and light, warm food."
+          "desc": "Steady, strong and calm by nature (earth-water type). You feel best with daily exercise and light, warm food."
         },
         "vata-pitta": {
           "name": "Vata-Pitta",
-          "desc": "Quick and driven; you need both calm routine and cooling to stay balanced."
+          "desc": "Quick and driven. A calm routine and cooling food keep you balanced."
         },
         "pitta-kapha": {
           "name": "Pitta-Kapha",
-          "desc": "Strong and determined with good stamina; regular exercise and not overeating keep you balanced."
+          "desc": "Strong and determined, with good stamina. Regular exercise and not overeating keep you balanced."
         },
         "vata-kapha": {
           "name": "Vata-Kapha",
-          "desc": "Sensitive to cold and changes; warm food and a steady routine suit you best."
+          "desc": "You feel the cold and changes easily. Warm food and a steady routine suit you best."
         },
         "tridosha": {
-          "name": "Tridosha (balanced)",
-          "desc": "All three qualities are fairly even in you; a regular, seasonal routine keeps you balanced."
+          "name": "All three in balance (Tridosha)",
+          "desc": "All three types are about equal in you. A regular routine that follows the seasons keeps you balanced."
         }
       },
       "vikriti": {
         "status": {
           "normal": "Normal",
-          "mild": "Mildly raised",
-          "high": "Raised"
+          "mild": "A little high",
+          "high": "High"
         },
-        "samaTitle": "In balance",
-        "samaText": "Your answers for the last 2 weeks show no clear imbalance. Keep up your routine.",
-        "aggravatedText": "Right now {{doshas}} looks raised. Your plan focuses on calming it.",
+        "samaTitle": "All in balance",
+        "samaText": "Your answers for the last 2 weeks show nothing out of balance. Keep up your routine.",
+        "aggravatedText": "Right now {{doshas}} looks high. Your plan helps bring it down.",
         "countLabel": "{{count}} of 6 signs"
       },
       "dhatu": {
         "names": {
-          "meda": "Meda (fat tissue)",
-          "mamsa": "Mamsa (muscle)",
-          "asthi": "Asthi (bones & joints)",
-          "rasa": "Rasa (body fluids & nourishment)"
+          "meda": "Body fat (Meda)",
+          "mamsa": "Muscle (Mamsa)",
+          "asthi": "Bones and joints (Asthi)",
+          "rasa": "Body fluids and nourishment (Rasa)"
         },
         "status": {
           "kshaya": "Low",
-          "sama": "Balanced",
+          "sama": "Normal",
           "vriddhi": "High"
         },
         "meda": {
@@ -1212,45 +1212,45 @@
         "rasa": {
           "kshaya": "Signs of dryness; you may need more fluids and nourishing food.",
           "sama": "Body fluids look balanced.",
-          "vriddhi": "Signs of heaviness or water retention."
+          "vriddhi": "Signs of heaviness or swelling."
         },
         "thinFat": "Your weight looks normal but body fat looks high. Strength exercise matters more than dieting for you."
       },
       "agni": {
-        "title": "Agni (digestive fire)",
+        "title": "Digestion (Agni)",
         "types": {
           "sama": {
-            "name": "Sama Agni (balanced)",
+            "name": "Normal digestion (Sama Agni)",
             "desc": "Digestion is regular and comfortable."
           },
           "vishama": {
-            "name": "Vishama Agni (irregular)",
-            "desc": "Hunger and digestion keep changing, often with gas or bloating."
+            "name": "Up-and-down digestion (Vishama Agni)",
+            "desc": "Hunger and digestion keep changing, often with gas or a swollen stomach."
           },
           "tikshna": {
-            "name": "Tikshna Agni (sharp)",
+            "name": "Fast digestion (Tikshna Agni)",
             "desc": "Strong, fast digestion that can lead to acidity or burning."
           },
           "manda": {
-            "name": "Manda Agni (slow)",
+            "name": "Slow digestion (Manda Agni)",
             "desc": "Slow digestion, with heaviness after meals."
           }
         }
       },
       "sharira": {
-        "title": "Body build (Sharira)",
+        "title": "Body build",
         "types": {
           "karshya": {
-            "name": "Lean (Karshya)",
-            "desc": "Lighter than ideal; focus on nourishment and strength."
+            "name": "Thin (Karshya)",
+            "desc": "Lighter than ideal. Eat well and build strength."
           },
           "madhyama": {
             "name": "Medium (Madhyama)",
-            "desc": "A balanced build."
+            "desc": "A healthy, balanced build."
           },
           "sthulata": {
             "name": "Heavy (Sthulata)",
-            "desc": "Heavier than ideal; focus on activity and lighter food."
+            "desc": "Heavier than ideal. Move more and eat lighter food."
           }
         }
       },
@@ -1264,39 +1264,39 @@
         "obese3": "Obese (grade 3)"
       },
       "bmiScale": {
-        "asian": "Asian-Indian scale",
-        "who": "WHO scale"
+        "asian": "Indian scale",
+        "who": "World scale (WHO)"
       },
       "bfBands": {
         "veryLow": "Very low",
         "fit": "Fit",
-        "acceptable": "Acceptable",
+        "acceptable": "OK",
         "high": "High"
       },
       "waistBands": {
         "ok": "Healthy",
-        "increased": "Increased risk",
+        "increased": "Some risk",
         "high": "High risk"
       },
       "metrics": {
-        "bmi": "BMI",
+        "bmi": "BMI (weight for your height)",
         "bodyFat": "Body fat",
         "bodyFatRange": "Likely range {{low}}–{{high}}%",
-        "bodyFatNote": "In Indians this formula often reads 3–6 points low, so your real figure may be a little higher.",
-        "lbm": "Lean body mass",
-        "fatMass": "Fat mass",
-        "ffmi": "Muscle index (FFMI)",
-        "bmr": "Calories at rest (BMR)",
-        "tdee": "Daily calories used (TDEE)",
+        "bodyFatNote": "For Indians this formula often shows 3–6 points less, so your real figure may be a little higher.",
+        "lbm": "Weight without fat",
+        "fatMass": "Weight of body fat",
+        "ffmi": "Muscle score (FFMI)",
+        "bmr": "Calories your body uses at rest (BMR)",
+        "tdee": "Calories you use in a day (TDEE)",
         "healthyWeight": "Healthy weight for your height",
         "healthyWeightRange": "{{min}}–{{max}} kg",
-        "waistRatio": "Waist-to-height ratio",
+        "waistRatio": "Waist compared to height",
         "kg": "{{value}} kg",
         "kcal": "{{value}} kcal",
         "percent": "{{value}}%"
       },
       "calorie": {
-        "title": "Daily calorie target",
+        "title": "How much to eat in a day",
         "perDay": "{{kcal}} kcal / day",
         "goals": {
           "maintain": "To stay as you are",
@@ -1304,8 +1304,8 @@
           "leanMass": "To build strength",
           "digestion": "To support digestion"
         },
-        "blockedTitle": "Fat-loss target not set",
-        "blockedText": "For your safety we have shown your maintenance calories instead. Please plan weight loss with a Vaidya.",
+        "blockedTitle": "No weight-loss target shown",
+        "blockedText": "For your safety we show the calories to stay as you are. Please plan weight loss with a Vaidya.",
         "reasons": {
           "bmiLow": "Your BMI is already below the healthy range.",
           "redFlag": "Your report has a health caution.",
@@ -1313,16 +1313,16 @@
           "condition": "You have a health condition that needs a doctor’s guidance."
         },
         "notes": {
-          "recomposition": "At your current weight, eat at maintenance and focus on strength training — you can build muscle and lose fat together."
+          "recomposition": "At your weight, eat normally and focus on strength exercise — you can build muscle and lose fat together."
         }
       },
       "plan": {
         "focus": "Plan focus: {{dosha}}",
         "focusNames": {
-          "vata": "calming Vata",
-          "pitta": "cooling Pitta",
-          "kapha": "lightening Kapha",
-          "sama": "keeping balance"
+          "vata": "calming Vata (dryness, restlessness)",
+          "pitta": "cooling Pitta (heat, acidity, anger)",
+          "kapha": "lightening Kapha (heaviness, laziness)",
+          "sama": "keeping your balance"
         },
         "tabs": {
           "diet": "Diet",
@@ -1334,9 +1334,9 @@
           "sweet": "Sweet",
           "sour": "Sour",
           "salty": "Salty",
-          "pungent": "Pungent (spicy)",
+          "pungent": "Spicy",
           "bitter": "Bitter",
-          "astringent": "Astringent"
+          "astringent": "Astringent (kasaila — like raw banana, pomegranate, moong)"
         },
         "favour": "Eat more of",
         "limit": "Eat less of",
@@ -1379,10 +1379,10 @@
         "notDiagnosis": "Self-assessment — not a diagnosis",
         "profile": "Age {{age}} · {{sex}} · {{height}} cm · {{weight}} kg",
         "waist": "Waist {{waist}} cm",
-        "dosha": "Dosha",
+        "dosha": "Type (Dosha)",
         "status": "Status",
-        "dhatuTitle": "Dhatu (body tissues)",
-        "dhatuCol": "Dhatu",
+        "dhatuTitle": "Body tissues (Dhatu)",
+        "dhatuCol": "Part of the body",
         "noteCol": "What it means",
         "estimatesNote": "All body figures are estimates worked out from your height, weight, age, sex and waist. They are not measurements.",
         "footer": "Self-assessment for general guidance, not a medical diagnosis. Please consult a Vaidya.",
