@@ -6,184 +6,188 @@
 const opt = (value, en, hi) => ({ value, en, hi })
 const t = (en, hi) => ({ en, hi })
 
-const pq = (n, domain, prompt, options) => ({
+// `normal` (optional): label for the extra "no trouble / normal" answer on questions where a
+// healthy person would otherwise have nothing to pick. It is scored like the "a bit of all
+// three" answer ('M'): no single dosha stands out. Without it, the quiz shows "a bit of all three".
+const pq = (n, domain, prompt, options, normal) => ({
   id: `q${n}`,
   domain,
   weight: n <= 10 ? 1.5 : 1,
   prompt,
   options,
+  ...(normal ? { normal } : {}),
 })
 
 export const PRAKRITI_QUESTIONS = [
-  pq(1, 'body', t('Over most of your life, your body frame has been…', 'बचपन से अब तक ज़्यादातर, आपके शरीर की बनावट कैसी रही है?'), [
-    opt('V', 'Thin and narrow, with joints that show', 'पतला और छरहरा, जोड़ और हड्डियाँ उभरी हुई'),
-    opt('P', 'Medium build, with well-proportioned muscles', 'मध्यम बनावट, संतुलित मांसपेशियाँ'),
-    opt('K', 'Broad, heavy and solid', 'चौड़ा, भारी और ठोस'),
+  pq(1, 'body', t('Since childhood, what is your body type?', 'बचपन से आपका शरीर कैसा है?'), [
+    opt('V', 'Thin and lean — bones and joints show', 'दुबला-पतला — हड्डियाँ और जोड़ दिखते हैं'),
+    opt('P', 'Medium — not thin, not heavy', 'बीच का — न पतला, न मोटा'),
+    opt('K', 'Broad and heavy — strong, solid body', 'चौड़ा और भारी — मज़बूत, गठीला शरीर'),
   ]),
-  pq(2, 'body', t('Over most of your life, how has your weight behaved?', 'ज़्यादातर ज़िंदगी में आपका वज़न कैसा रहा है?'), [
-    opt('V', 'Hard to gain; I lose weight quickly', 'मुश्किल से बढ़ता है, जल्दी घट जाता है'),
-    opt('P', 'Moderate; easy to keep under control', 'मध्यम रहता है, आसानी से काबू में रहता है'),
-    opt('K', 'I gain easily and find it hard to lose', 'आसानी से बढ़ जाता है, घटाना मुश्किल होता है'),
+  pq(2, 'body', t('Since childhood, how does your weight behave?', 'बचपन से आपका वज़न कैसा रहता है?'), [
+    opt('V', 'Hard to put on weight; it goes down quickly', 'वज़न मुश्किल से बढ़ता है, जल्दी घट जाता है'),
+    opt('P', 'Stays about the same; easy to control', 'लगभग एक जैसा रहता है, आसानी से काबू में'),
+    opt('K', 'Goes up easily; hard to bring down', 'आसानी से बढ़ जाता है, घटाना मुश्किल'),
   ]),
-  pq(3, 'body', t('By nature (most of your life), your skin has been…', 'स्वभाव से (ज़्यादातर ज़िंदगी में) आपकी त्वचा कैसी रही है?'), [
-    opt('V', 'Dry, rough, thin and cool to touch', 'रूखी, खुरदरी, पतली और छूने में ठंडी'),
-    opt('P', 'Warm, a little oily, gets redness or pimples', 'गरम, थोड़ी तैलीय, लाली या मुँहासे होते हैं'),
-    opt('K', 'Thick, smooth, cool and well moisturised', 'मोटी, चिकनी, ठंडी और नमी वाली'),
-  ]),
-  pq(4, 'body', t('Over most of your life, your hair has been…', 'ज़्यादातर ज़िंदगी में आपके बाल कैसे रहे हैं?'), [
-    opt('V', 'Dry, frizzy and thin', 'रूखे, उलझे हुए और पतले'),
-    opt('P', 'Fine and straight, started greying early', 'महीन और सीधे, जल्दी सफ़ेद होने लगे'),
-    opt('K', 'Thick, dense, shiny and wavy', 'घने, मोटे, चमकदार और लहरदार'),
-  ]),
-  pq(5, 'body', t('Over most of your life, your hunger has usually been…', 'ज़्यादातर ज़िंदगी में आपकी भूख कैसी रही है?'), [
-    opt('V', 'Irregular — sometimes strong, sometimes low', 'अनियमित — कभी तेज़, कभी बहुत कम'),
-    opt('P', 'Sharp — I can’t bear staying hungry', 'तेज़ — भूख बर्दाश्त नहीं होती'),
-    opt('K', 'Mild — I can skip a meal easily', 'हल्की — एक वक़्त का खाना आसानी से छोड़ सकते हैं'),
-  ]),
-  pq(6, 'body', t('By nature (most of your life), your digestion and bowel habit have been…', 'स्वभाव से (ज़्यादातर ज़िंदगी में) आपका पाचन और पेट साफ़ होना कैसा रहा है?'), [
-    opt('V', 'Gas, bloating or constipation are common', 'गैस, पेट फूलना या कब्ज़ अक्सर रहती है'),
-    opt('P', 'Fast digestion, with acidity or loose stools', 'जल्दी पचता है, एसिडिटी या पतला दस्त होता है'),
-    opt('K', 'Slow; I feel heavy after meals but stay regular', 'धीमा पाचन, खाने के बाद भारीपन, पर पेट नियमित'),
-  ]),
-  pq(7, 'body', t('Over most of your life, your thirst has been…', 'ज़्यादातर ज़िंदगी में आपको प्यास कैसी लगती रही है?'), [
-    opt('V', 'It varies; I often forget to drink water', 'कभी ज़्यादा कभी कम, पानी पीना अक्सर याद नहीं रहता'),
-    opt('P', 'Frequent and strong; I like cold drinks', 'बार-बार और तेज़ प्यास, ठंडा पानी अच्छा लगता है'),
-    opt('K', 'Low to moderate', 'कम से मध्यम'),
-  ]),
-  pq(8, 'body', t('By nature (most of your life), how much do you sweat?', 'स्वभाव से (ज़्यादातर ज़िंदगी में) आपको पसीना कितना आता है?'), [
+  pq(3, 'body', t('Since childhood, how is your skin?', 'बचपन से आपकी त्वचा (चमड़ी) कैसी है?'), [
+    opt('V', 'Dry and rough; feels cool', 'सूखी और खुरदरी, छूने में ठंडी'),
+    opt('P', 'Warm and a little oily; pimples or redness come easily', 'गरम और थोड़ी चिकनी, दाने या लाली जल्दी होती है'),
+    opt('K', 'Soft, smooth and thick; stays moist', 'मुलायम, चिकनी और मोटी, नमी बनी रहती है'),
+  ], t('Normal — no trouble with my skin', 'सामान्य — त्वचा में कोई दिक़्क़त नहीं')),
+  pq(4, 'body', t('Since childhood, how is your hair?', 'बचपन से आपके बाल कैसे हैं?'), [
+    opt('V', 'Dry, thin and tangle easily', 'सूखे, पतले और जल्दी उलझते हैं'),
+    opt('P', 'Soft and straight; turned grey early', 'मुलायम और सीधे, जल्दी सफ़ेद होने लगे'),
+    opt('K', 'Thick, shiny and full', 'घने, चमकदार और भरे हुए'),
+  ], t('Normal — nothing special about my hair', 'सामान्य — बालों में कुछ ख़ास नहीं')),
+  pq(5, 'body', t('Since childhood, how is your hunger?', 'बचपन से आपकी भूख कैसी है?'), [
+    opt('V', 'Changes a lot — sometimes strong, sometimes very little', 'बदलती रहती है — कभी बहुत, कभी बहुत कम'),
+    opt('P', 'Strong — I cannot stay hungry for long', 'तेज़ — ज़्यादा देर भूखे नहीं रह सकते'),
+    opt('K', 'Low — I can easily skip a meal', 'कम — एक वक़्त का खाना आराम से छोड़ सकते हैं'),
+  ], t('Normal — I feel hungry at meal times', 'सामान्य — खाने के समय पर भूख लगती है')),
+  pq(6, 'body', t('Since childhood, how is your stomach and digestion?', 'बचपन से आपका पेट और पाचन कैसा है?'), [
+    opt('V', 'Often gas, a swollen stomach or constipation', 'अक्सर गैस, पेट फूलना या क़ब्ज़'),
+    opt('P', 'Food digests fast; often acidity, burning or loose motions', 'खाना जल्दी पचता है; अक्सर एसिडिटी, जलन या पतले दस्त'),
+    opt('K', 'Food digests slowly; I feel heavy after eating', 'खाना धीरे पचता है, खाने के बाद भारीपन'),
+  ], t('Normal — my stomach is usually fine', 'सामान्य — पेट आम तौर पर ठीक रहता है')),
+  pq(7, 'body', t('Since childhood, how much do you feel thirsty?', 'बचपन से आपको प्यास कितनी लगती है?'), [
+    opt('V', 'It changes; I often forget to drink water', 'बदलती रहती है, अक्सर पानी पीना भूल जाते हैं'),
+    opt('P', 'A lot, and often; I like cold water', 'बहुत और बार-बार, ठंडा पानी अच्छा लगता है'),
+    opt('K', 'Not much', 'ज़्यादा नहीं'),
+  ], t('Normal — I drink water as usual', 'सामान्य — आम तौर पर जितना पीते हैं')),
+  pq(8, 'body', t('Since childhood, how much do you sweat?', 'बचपन से आपको पसीना कितना आता है?'), [
     opt('V', 'Very little; my skin stays dry', 'बहुत कम, त्वचा सूखी रहती है'),
-    opt('P', 'A lot; I feel warm and the smell is strong', 'बहुत ज़्यादा, शरीर गरम और पसीने में तेज़ गंध'),
-    opt('K', 'Moderate; body feels cool, mild smell', 'मध्यम, शरीर ठंडा, हल्की गंध'),
+    opt('P', 'A lot; my body feels hot and sweat smells strong', 'बहुत ज़्यादा, शरीर गरम और पसीने में तेज़ गंध'),
+    opt('K', 'Some; body stays cool, mild smell', 'थोड़ा, शरीर ठंडा रहता है, हल्की गंध'),
   ]),
-  pq(9, 'body', t('All your life, which weather has troubled you the most?', 'पूरी ज़िंदगी आपको कौन-सा मौसम सबसे ज़्यादा परेशान करता रहा है?'), [
-    opt('V', 'Cold, dry wind bothers me most; I like warm, humid weather', 'ठंडी, सूखी हवा सबसे ज़्यादा; गरम और उमस वाला मौसम अच्छा लगता है'),
-    opt('P', 'Heat and strong sun bother me most; I like cool weather', 'गर्मी और तेज़ धूप सबसे ज़्यादा; ठंडक अच्छी लगती है'),
-    opt('K', 'Damp, cloudy cold makes me heavy and sluggish; I like warm, dry weather', 'नमी वाली, बादल भरी ठंड में भारीपन-सुस्ती; गरम और सूखा मौसम अच्छा लगता है'),
+  pq(9, 'body', t('Which weather troubles you the most?', 'आपको कौन-सा मौसम सबसे ज़्यादा परेशान करता है?'), [
+    opt('V', 'Cold, dry winds — I like warm weather', 'ठंडी, सूखी हवा — गरम मौसम अच्छा लगता है'),
+    opt('P', 'Heat and strong sun — I like cool weather', 'गर्मी और तेज़ धूप — ठंडा मौसम अच्छा लगता है'),
+    opt('K', 'Damp, rainy cold — I feel heavy and lazy', 'नमी वाली, बरसाती ठंड — भारीपन और आलस आता है'),
+  ], t('No weather troubles me much', 'कोई भी मौसम ज़्यादा परेशान नहीं करता')),
+  pq(10, 'body', t('Since childhood, how is your sleep?', 'बचपन से आपकी नींद कैसी है?'), [
+    opt('V', 'Light and broken; I wake up easily', 'कच्ची और टूटी-टूटी, जल्दी खुल जाती है'),
+    opt('P', 'Good; 6–7 hours is enough', 'अच्छी, 6–7 घंटे काफ़ी हैं'),
+    opt('K', 'Deep and long (8+ hours); hard to wake up', 'गहरी और लंबी (8+ घंटे), उठना मुश्किल'),
   ]),
-  pq(10, 'body', t('Over most of your life, your sleep has been…', 'ज़्यादातर ज़िंदगी में आपकी नींद कैसी रही है?'), [
-    opt('V', 'Light and broken; I wake up easily', 'हल्की और टूटी-टूटी, जल्दी खुल जाती है'),
-    opt('P', 'Sound; about 6–7 hours is enough', 'अच्छी, 6–7 घंटे काफ़ी होते हैं'),
-    opt('K', 'Deep and long, 8+ hours; hard to wake up', 'गहरी और लंबी, 8+ घंटे; उठना मुश्किल'),
-  ]),
-  pq(11, 'body', t('By nature (most of your life), your eyes are…', 'स्वभाव से (ज़्यादातर ज़िंदगी में) आपकी आँखें कैसी रही हैं?'), [
-    opt('V', 'Small and dry; I blink often', 'छोटी और सूखी, बार-बार झपकती हैं'),
-    opt('P', 'Sharp, medium-sized, sensitive to bright light', 'तेज़ नज़र, मध्यम आकार, तेज़ रोशनी में चुभन'),
-    opt('K', 'Large, calm and moist, with thick lashes', 'बड़ी, शांत और नम, घनी पलकें'),
-  ]),
-  pq(12, 'body', t('By nature (most of your life), your fingernails have been…', 'स्वभाव से (ज़्यादातर ज़िंदगी में) आपके नाखून कैसे रहे हैं?'), [
-    opt('V', 'Dry and thin; they break easily', 'सूखे और पतले, जल्दी टूट जाते हैं'),
-    opt('P', 'Pink and of medium thickness', 'गुलाबी और मध्यम मोटाई के'),
+  pq(11, 'body', t('Since childhood, how are your eyes?', 'बचपन से आपकी आँखें कैसी हैं?'), [
+    opt('V', 'Small and dry; I blink a lot', 'छोटी और सूखी, बार-बार झपकती हैं'),
+    opt('P', 'Medium; bright light hurts them', 'बीच के आकार की, तेज़ रोशनी में चुभन'),
+    opt('K', 'Big and calm, with thick eyelashes', 'बड़ी और शांत, घनी पलकें'),
+  ], t('Normal — nothing special about my eyes', 'सामान्य — आँखों में कुछ ख़ास नहीं')),
+  pq(12, 'body', t('Since childhood, how are your nails?', 'बचपन से आपके नाखून कैसे हैं?'), [
+    opt('V', 'Thin and dry; break easily', 'पतले और सूखे, जल्दी टूटते हैं'),
+    opt('P', 'Pink and soft', 'गुलाबी और मुलायम'),
     opt('K', 'Thick, smooth and strong', 'मोटे, चिकने और मज़बूत'),
+  ], t('Normal — nothing special about my nails', 'सामान्य — नाखूनों में कुछ ख़ास नहीं')),
+  pq(13, 'body', t('Since childhood, how are your joints?', 'बचपन से आपके जोड़ (घुटने, कोहनी आदि) कैसे हैं?'), [
+    opt('V', 'They often make a cracking sound', 'अक्सर कट-कट की आवाज़ करते हैं'),
+    opt('P', 'Loose and flexible; feel warm', 'ढीले और लचीले, छूने में गरम'),
+    opt('K', 'Strong and well padded', 'मज़बूत और भरे हुए'),
+  ], t('Normal — no trouble with my joints', 'सामान्य — जोड़ों में कोई दिक़्क़त नहीं')),
+  pq(14, 'body', t('Since childhood, how long can you work without getting tired?', 'बचपन से आप कितनी देर बिना थके काम कर पाते हैं?'), [
+    opt('V', 'I start fast but get tired soon', 'जोश से शुरू करते हैं, पर जल्दी थक जाते हैं'),
+    opt('P', 'Quite long; I push hard to finish', 'काफ़ी देर तक, काम पूरा करने तक लगे रहते हैं'),
+    opt('K', 'I start slow, but keep going for a long time', 'धीरे शुरू करते हैं, पर बहुत देर तक चलते रहते हैं'),
   ]),
-  pq(13, 'body', t('Over most of your life, your joints have been…', 'ज़्यादातर ज़िंदगी में आपके जोड़ कैसे रहे हैं?'), [
-    opt('V', 'They often crack or pop', 'अक्सर चटकते हैं या कट-कट की आवाज़ करते हैं'),
-    opt('P', 'Flexible and warm to touch', 'लचीले और छूने में गरम'),
-    opt('K', 'Sturdy and well-cushioned, they move smoothly', 'मज़बूत और भरे हुए, आराम से चलते हैं'),
+  pq(15, 'body', t('How do you usually walk?', 'आप आम तौर पर कैसे चलते हैं?'), [
+    opt('V', 'Fast, a little hurried', 'तेज़, थोड़ी जल्दबाज़ी में'),
+    opt('P', 'Quick and straight to where I am going', 'तेज़ और सीधे अपनी जगह की ओर'),
+    opt('K', 'Slow and steady', 'धीरे और आराम से'),
   ]),
-  pq(14, 'body', t('Over most of your life, your stamina has been…', 'ज़्यादातर ज़िंदगी में आपकी ताक़त और सहनशक्ति कैसी रही है?'), [
-    opt('V', 'Quick bursts of energy, but I tire fast', 'जोश जल्दी आता है, पर थकान भी जल्दी'),
-    opt('P', 'Moderate to high; I push hard to reach a goal', 'मध्यम से अच्छी; लक्ष्य पाने तक पूरा ज़ोर लगाते हैं'),
-    opt('K', 'Slow to start, but I can keep going for long', 'शुरुआत धीमी, पर देर तक बिना थके काम'),
+  pq(16, 'body', t('How do you usually speak?', 'आप आम तौर पर कैसे बोलते हैं?'), [
+    opt('V', 'Fast, and I talk a lot', 'तेज़, और बहुत बातें करते हैं'),
+    opt('P', 'Clear and to the point', 'साफ़-साफ़ और काम की बात'),
+    opt('K', 'Slow, with a deep voice', 'धीरे, भारी आवाज़ में'),
   ]),
-  pq(15, 'body', t('Most of your life, the way you walk has been…', 'ज़्यादातर ज़िंदगी में आपकी चाल कैसी रही है?'), [
-    opt('V', 'Fast and restless', 'तेज़ और बेचैन'),
-    opt('P', 'Brisk and purposeful', 'फुर्तीली, सीधे मंज़िल की ओर'),
-    opt('K', 'Slow and steady', 'धीमी और स्थिर'),
+  pq(17, 'mind', t('How do you learn and remember things?', 'आप चीज़ें कैसे सीखते और याद रखते हैं?'), [
+    opt('V', 'I learn fast but forget fast', 'जल्दी सीखते हैं, जल्दी भूल जाते हैं'),
+    opt('P', 'I understand quickly and remember well', 'जल्दी समझते हैं और अच्छी तरह याद रखते हैं'),
+    opt('K', 'I learn slowly but never forget', 'धीरे सीखते हैं, पर लंबे समय तक याद रहता है'),
   ]),
-  pq(16, 'body', t('By nature (most of your life), the way you speak is…', 'स्वभाव से (ज़्यादातर ज़िंदगी में) आपके बोलने का ढंग कैसा रहा है?'), [
-    opt('V', 'Fast; I talk a lot', 'तेज़, बहुत बातें करना'),
-    opt('P', 'Clear, sharp and to the point', 'साफ़, तीखा और मुद्दे की बात'),
-    opt('K', 'Deep voice, slow and measured', 'भारी आवाज़, धीरे और सोच-समझकर'),
+  pq(18, 'mind', t('When you are under stress, what happens?', 'तनाव या टेंशन में आपके साथ क्या होता है?'), [
+    opt('V', 'I get worried and nervous', 'घबराहट और चिंता होती है'),
+    opt('P', 'I get angry or irritated', 'गुस्सा या चिड़चिड़ापन आता है'),
+    opt('K', 'I go quiet and feel low', 'चुप हो जाते हैं, मन उदास-सा हो जाता है'),
   ]),
-  pq(17, 'mind', t('All your life, how have you learned and remembered things?', 'पूरी ज़िंदगी आप चीज़ें कैसे सीखते और याद रखते आए हैं?'), [
-    opt('V', 'I learn fast but forget fast', 'जल्दी सीखना, जल्दी भूल जाना'),
-    opt('P', 'I grasp things sharply and recall them well', 'जल्दी समझना और अच्छी तरह याद रखना'),
-    opt('K', 'I learn slowly but remember for a long time', 'धीरे सीखना, पर बहुत समय तक याद रखना'),
+  pq(19, 'mind', t('How do you make decisions?', 'आप फ़ैसले कैसे लेते हैं?'), [
+    opt('V', 'I keep changing my mind', 'बार-बार मन बदलता है'),
+    opt('P', 'Quickly, and I stick to them', 'जल्दी, और उस पर टिके रहते हैं'),
+    opt('K', 'Slowly, after thinking a lot', 'धीरे, अच्छी तरह सोच-समझकर'),
   ]),
-  pq(18, 'mind', t('Over most of your life, under stress you tend to…', 'ज़्यादातर ज़िंदगी में तनाव होने पर आपके साथ क्या होता है?'), [
-    opt('V', 'Feel anxious and worried', 'घबराहट और चिंता होती है'),
-    opt('P', 'Get angry or irritated', 'गुस्सा या चिड़चिड़ापन आता है'),
-    opt('K', 'Withdraw and become slow', 'चुप हो जाते हैं और सुस्ती आ जाती है'),
+  pq(20, 'mind', t('What is your nature like?', 'आपका स्वभाव कैसा है?'), [
+    opt('V', 'Cheerful, but my mood changes quickly', 'ख़ुशमिज़ाज, पर मूड जल्दी बदलता है'),
+    opt('P', 'Full of drive; I like to win', 'जोश से भरा, आगे रहना पसंद है'),
+    opt('K', 'Calm, caring and patient', 'शांत, प्यार करने वाला और धैर्य वाला'),
   ]),
-  pq(19, 'mind', t('By nature (most of your life), how do you make decisions?', 'स्वभाव से (ज़्यादातर ज़िंदगी में) आप फ़ैसले कैसे लेते हैं?'), [
-    opt('V', 'I keep changing my mind', 'बार-बार मन बदलता है, फ़ैसला मुश्किल'),
-    opt('P', 'Quickly and firmly', 'जल्दी और पक्का'),
-    opt('K', 'Slowly and carefully', 'धीरे और सोच-समझकर'),
+  pq(21, 'mind', t('On a normal day, how is your energy?', 'आम दिन में आपकी ताक़त (एनर्जी) कैसी रहती है?'), [
+    opt('V', 'Up and down — sometimes a lot, sometimes none', 'ऊपर-नीचे — कभी बहुत, कभी बिल्कुल नहीं'),
+    opt('P', 'Highest at midday; I get worn out if I overwork', 'दोपहर में सबसे ज़्यादा, ज़्यादा काम से थककर चूर'),
+    opt('K', 'Same all day, but slow in the morning', 'दिन भर एक जैसी, पर सुबह सुस्ती'),
   ]),
-  pq(20, 'mind', t('Over most of your life, your nature has been…', 'ज़्यादातर ज़िंदगी में आपका स्वभाव कैसा रहा है?'), [
-    opt('V', 'Enthusiastic, but my mood changes quickly', 'उत्साही, पर मूड जल्दी बदलता है'),
-    opt('P', 'Passionate and competitive', 'जोशीला, आगे निकलने की चाह'),
-    opt('K', 'Calm, caring and steady', 'शांत, प्यार भरा और स्थिर'),
+  pq(22, 'mind', t('How do you feel about a fixed daily routine?', 'रोज़ एक जैसा काम (तय दिनचर्या) आपको कैसा लगता है?'), [
+    opt('V', 'I like change; the same routine bores me', 'बदलाव पसंद है, एक जैसा काम बोर करता है'),
+    opt('P', 'I like a plan and getting work done on time', 'प्लान से चलना और काम समय पर पूरा करना पसंद है'),
+    opt('K', 'I love a fixed routine; I do not like change', 'तय दिनचर्या बहुत पसंद है, बदलाव अच्छा नहीं लगता'),
   ]),
-  pq(21, 'mind', t('On a typical day (most of your life), your energy…', 'आम दिनों में (ज़्यादातर ज़िंदगी में) आपकी ऊर्जा कैसी रहती है?'), [
-    opt('V', 'Comes and goes in waves', 'लहरों की तरह — कभी बहुत, कभी बिलकुल नहीं'),
-    opt('P', 'Peaks around midday; I burn out if I overwork', 'दोपहर में सबसे ज़्यादा; ज़्यादा काम से थककर चूर'),
-    opt('K', 'Stays steady all day, but I am slow in the morning', 'दिन भर एक-सी, पर सुबह सुस्ती रहती है'),
+  pq(23, 'mind', t('If a meal is late, what happens?', 'अगर खाना देर से मिले तो क्या होता है?'), [
+    opt('V', 'When busy, I forget to eat', 'काम में लगे हों तो खाना भूल जाते हैं'),
+    opt('P', 'I get irritated or angry', 'चिड़चिड़ापन या गुस्सा आता है'),
+    opt('K', 'No problem; I can skip it easily', 'कोई दिक़्क़त नहीं, आराम से छोड़ सकते हैं'),
   ]),
-  pq(22, 'mind', t('All your life, how have you felt about routine and change?', 'पूरी ज़िंदगी आपको रोज़ का ढर्रा और बदलाव कैसे लगते रहे हैं?'), [
-    opt('V', 'I like variety; routine bores me', 'नयापन पसंद, एक-सा ढर्रा जल्दी उबाऊ लगता है'),
-    opt('P', 'I like structure and getting things done', 'व्यवस्था पसंद, काम समय पर पूरा हो'),
-    opt('K', 'I love a fixed routine and dislike change', 'तय दिनचर्या पसंद, बदलाव अच्छा नहीं लगता'),
-  ]),
-  pq(23, 'mind', t('Over most of your life, how have you been about meal times?', 'ज़्यादातर ज़िंदगी में खाने के समय को लेकर आप कैसे रहे हैं?'), [
-    opt('V', 'I forget to eat when I am busy', 'काम में लगे हों तो खाना भूल जाते हैं'),
-    opt('P', 'I get irritable if a meal is late', 'खाना देर से मिले तो चिड़चिड़ापन होता है'),
-    opt('K', 'I can skip a meal without trouble', 'एक वक़्त का खाना छूट जाए तो कोई दिक़्क़त नहीं'),
-  ]),
-  pq(24, 'mind', t('All your life, how have you usually started new things?', 'पूरी ज़िंदगी आप नए काम आम तौर पर कैसे शुरू करते आए हैं?'), [
+  pq(24, 'mind', t('How do you start new work?', 'आप नया काम कैसे शुरू करते हैं?'), [
     opt('V', 'I start many things but finish few', 'कई काम शुरू करते हैं, पूरे कम होते हैं'),
-    opt('P', 'I plan and keep pushing until it is done', 'योजना बनाकर, पूरा होने तक लगे रहते हैं'),
-    opt('K', 'Slow to start, but very steady once I begin', 'शुरू करने में देर, पर शुरू करके लगातार टिके रहते हैं'),
+    opt('P', 'I make a plan and keep going till it is done', 'प्लान बनाकर, पूरा होने तक लगे रहते हैं'),
+    opt('K', 'I take time to start, but then I do not stop', 'शुरू करने में देर लगती है, पर फिर रुकते नहीं'),
   ]),
 ]
 
 const vq = (n, area, prompt, options) => ({ id: `v${n}`, area, prompt, options })
 
 export const VIKRITI_QUESTIONS = [
-  vq(1, t('Digestion & gut', 'पाचन और पेट'), t('In the last 2 weeks, how has your digestion been?', 'पिछले 2 हफ़्तों में आपका पाचन कैसा रहा?'), [
-    opt('0', 'Comfortable, no trouble', 'ठीक, कोई परेशानी नहीं'),
-    opt('V', 'Bloating, gas, or dry and hard stools', 'पेट फूलना, गैस, या सूखा-कड़ा मल'),
-    opt('P', 'Acidity, burning, or loose stools', 'एसिडिटी, जलन, या पतला दस्त'),
-    opt('K', 'Heaviness, slow digestion, or mucus', 'भारीपन, सुस्त पाचन, या बलगम'),
+  vq(1, t('Stomach', 'पेट'), t('In the last 2 weeks, how has your stomach been?', 'पिछले 2 हफ़्तों में आपका पेट कैसा रहा?'), [
+    opt('0', 'Fine — no trouble', 'ठीक — कोई दिक़्क़त नहीं'),
+    opt('V', 'Gas, a swollen stomach or constipation', 'गैस, पेट फूलना या क़ब्ज़'),
+    opt('P', 'Acidity, burning or loose motions', 'एसिडिटी, जलन या पतले दस्त'),
+    opt('K', 'Heaviness, slow digestion or phlegm (cough)', 'भारीपन, देर से पचना या बलगम'),
   ]),
-  vq(2, t('Energy & fatigue', 'ऊर्जा और थकान'), t('In the last 2 weeks, how has your energy been?', 'पिछले 2 हफ़्तों में आपकी ऊर्जा कैसी रही?'), [
-    opt('0', 'Steady', 'ठीक-ठाक, एक-सी'),
-    opt('V', 'Restless and wired, yet tired', 'बेचैनी, पर अंदर से थकान'),
-    opt('P', 'Burnt out and irritable', 'थककर चूर और चिड़चिड़ापन'),
-    opt('K', 'Lazy and sleepy, especially after meals', 'आलस और नींद, ख़ासकर खाने के बाद'),
+  vq(2, t('Energy', 'ताक़त'), t('In the last 2 weeks, how has your energy been?', 'पिछले 2 हफ़्तों में आपकी ताक़त (एनर्जी) कैसी रही?'), [
+    opt('0', 'Fine — same as usual', 'ठीक — पहले जैसी'),
+    opt('V', 'Restless, but tired inside', 'बेचैनी, पर अंदर से थकान'),
+    opt('P', 'Worn out and irritated', 'थककर चूर और चिड़चिड़ापन'),
+    opt('K', 'Lazy and sleepy, mostly after meals', 'आलस और नींद, ख़ासकर खाने के बाद'),
   ]),
-  vq(3, t('Sleep quality', 'नींद'), t('In the last 2 weeks, how has your sleep been?', 'पिछले 2 हफ़्तों में आपकी नींद कैसी रही?'), [
-    opt('0', 'Restful', 'आरामदायक, पूरी नींद'),
-    opt('V', 'Trouble sleeping, or waking at 2–4 AM', 'नींद न आना, या रात 2–4 बजे आँख खुल जाना'),
-    opt('P', 'Feeling hot or vivid dreams disturb my sleep', 'गर्मी लगना या तेज़ सपनों से नींद टूटना'),
-    opt('K', 'Oversleeping and waking up groggy', 'ज़रूरत से ज़्यादा सोना, उठने पर भारीपन'),
+  vq(3, t('Sleep', 'नींद'), t('In the last 2 weeks, how has your sleep been?', 'पिछले 2 हफ़्तों में आपकी नींद कैसी रही?'), [
+    opt('0', 'Fine — I sleep well', 'ठीक — अच्छी नींद आती है'),
+    opt('V', 'Hard to fall asleep, or I wake up at 2–4 at night', 'नींद देर से आती है, या रात 2–4 बजे आँख खुल जाती है'),
+    opt('P', 'I feel hot, or bad dreams break my sleep', 'गर्मी लगती है, या सपनों से नींद टूटती है'),
+    opt('K', 'I sleep too much and wake up heavy', 'ज़रूरत से ज़्यादा सोना, उठने पर भारीपन'),
   ]),
-  vq(4, t('Skin & body temperature', 'त्वचा और शरीर का तापमान'), t('In the last 2 weeks, how have your skin and body temperature been?', 'पिछले 2 हफ़्तों में आपकी त्वचा और शरीर का तापमान कैसा रहा?'), [
+  vq(4, t('Skin and body heat', 'त्वचा और शरीर की गर्मी'), t('In the last 2 weeks, how have your skin and body heat been?', 'पिछले 2 हफ़्तों में आपकी त्वचा और शरीर की गर्मी कैसी रही?'), [
     opt('0', 'Normal', 'सामान्य'),
-    opt('V', 'Extra dry skin, cold hands and feet', 'त्वचा बहुत रूखी, हाथ-पैर ठंडे'),
-    opt('P', 'Rashes, or too much body heat', 'दाने-चकत्ते, या शरीर में ज़्यादा गर्मी'),
-    opt('K', 'Puffiness or water retention', 'सूजन, या शरीर में पानी रुकना'),
+    opt('V', 'Very dry skin; cold hands and feet', 'त्वचा बहुत सूखी, हाथ-पैर ठंडे'),
+    opt('P', 'Rashes, or too much heat in the body', 'दाने-चकत्ते, या शरीर में ज़्यादा गर्मी'),
+    opt('K', 'Swelling or a puffy face and feet', 'सूजन, या चेहरा-पैर फूले-फूले'),
   ]),
-  vq(5, t('Mind & mood', 'मन और मूड'), t('In the last 2 weeks, how have your mind and mood been?', 'पिछले 2 हफ़्तों में आपका मन और मूड कैसा रहा?'), [
-    opt('0', 'Calm and clear', 'शांत और साफ़'),
-    opt('V', 'Anxious or scattered', 'घबराहट, या मन भटकता रहा'),
-    opt('P', 'Short-tempered', 'बात-बात पर गुस्सा'),
-    opt('K', 'Unmotivated or foggy', 'मन न लगना, दिमाग़ भारी-सा'),
+  vq(5, t('Mind and mood', 'मन और मूड'), t('In the last 2 weeks, how has your mind and mood been?', 'पिछले 2 हफ़्तों में आपका मन और मूड कैसा रहा?'), [
+    opt('0', 'Calm and fine', 'शांत और ठीक'),
+    opt('V', 'Worried, or my mind keeps wandering', 'घबराहट, या मन भटकता रहा'),
+    opt('P', 'Quick to get angry', 'बात-बात पर गुस्सा'),
+    opt('K', 'No interest in anything; head feels heavy', 'किसी काम में मन नहीं लगता, सिर भारी-सा'),
   ]),
-  vq(6, t('Weight & appetite change', 'वज़न और भूख में बदलाव'), t('In the last 2 weeks, has your weight or appetite changed?', 'पिछले 2 हफ़्तों में क्या आपके वज़न या भूख में बदलाव आया?'), [
-    opt('0', 'No, stable', 'नहीं, सब पहले जैसा'),
-    opt('V', 'Weight dropped, or hunger comes and goes', 'वज़न घटा, या भूख का कोई ठिकाना नहीं'),
-    opt('P', 'Hunger has become very strong', 'भूख बहुत तेज़ लगने लगी'),
-    opt('K', 'Weight went up, or appetite is low', 'वज़न बढ़ा, या भूख कम हो गई'),
+  vq(6, t('Weight and hunger', 'वज़न और भूख'), t('In the last 2 weeks, has your weight or hunger changed?', 'पिछले 2 हफ़्तों में क्या आपका वज़न या भूख बदली?'), [
+    opt('0', 'No — same as before', 'नहीं — पहले जैसा'),
+    opt('V', 'Weight went down, or hunger comes and goes', 'वज़न घटा, या भूख का कोई ठिकाना नहीं'),
+    opt('P', 'I feel very hungry now', 'अब बहुत ज़्यादा भूख लगती है'),
+    opt('K', 'Weight went up, or I feel less hungry', 'वज़न बढ़ा, या भूख कम लगती है'),
   ]),
 ]
 
 export const ACTIVITY_LEVELS = [
-  { value: 'sedentary', en: 'Mostly sitting', hi: 'ज़्यादातर बैठे रहना', hint: t('Desk or shop work, little walking', 'बैठकर काम (दफ़्तर/दुकान), कम चलना-फिरना') },
-  { value: 'light', en: 'Lightly active', hi: 'थोड़ा सक्रिय', hint: t('Walking or light exercise 1–3 days a week', 'हफ़्ते में 1–3 दिन टहलना या हल्का व्यायाम') },
-  { value: 'moderate', en: 'Moderately active', hi: 'मध्यम सक्रिय', hint: t('Exercise or active work 3–5 days a week', 'हफ़्ते में 3–5 दिन व्यायाम या मेहनत का काम') },
-  { value: 'very', en: 'Very active', hi: 'बहुत सक्रिय', hint: t('Hard exercise 6–7 days a week', 'हफ़्ते में 6–7 दिन मेहनत वाला व्यायाम') },
-  { value: 'extra', en: 'Extremely active', hi: 'बहुत ज़्यादा सक्रिय', hint: t('Heavy physical work (farm, labour) or training twice a day', 'भारी शारीरिक काम (खेती, मज़दूरी) या दिन में दो बार कसरत') },
+  { value: 'sedentary', en: 'Mostly sitting', hi: 'ज़्यादातर बैठे रहते हैं', hint: t('Desk or shop work, little walking', 'बैठकर काम (दफ़्तर/दुकान), कम चलना-फिरना') },
+  { value: 'light', en: 'A little active', hi: 'थोड़ा चलना-फिरना', hint: t('Walking or light exercise 1–3 days a week', 'हफ़्ते में 1–3 दिन टहलना या हल्का व्यायाम') },
+  { value: 'moderate', en: 'Fairly active', hi: 'ठीक-ठाक मेहनत', hint: t('Exercise or active work 3–5 days a week', 'हफ़्ते में 3–5 दिन व्यायाम या मेहनत का काम') },
+  { value: 'very', en: 'Very active', hi: 'बहुत मेहनत', hint: t('Hard exercise 6–7 days a week', 'हफ़्ते में 6–7 दिन मेहनत वाला व्यायाम') },
+  { value: 'extra', en: 'Hard physical work', hi: 'बहुत ज़्यादा मेहनत', hint: t('Heavy physical work (farm, labour) or training twice a day', 'भारी शारीरिक काम (खेती, मज़दूरी) या दिन में दो बार कसरत') },
 ]
 
 export const GOALS = [
@@ -207,7 +211,7 @@ export const CONDITIONS = [
   { value: 'kidney', en: 'Kidney disease', hi: 'किडनी (गुर्दे) की बीमारी' },
   { value: 'liver', en: 'Liver disease', hi: 'लिवर (जिगर) की बीमारी' },
   { value: 'thyroid', en: 'Thyroid problem', hi: 'थायरॉइड की समस्या' },
-  { value: 'eatingDisorder', en: 'Eating disorder (now or in the past)', hi: 'खाने से जुड़ा विकार, जैसे जान-बूझकर भूखे रहना या खाकर उल्टी करना (अभी या पहले)' },
+  { value: 'eatingDisorder', en: 'Eating problem, like starving on purpose or vomiting after meals (now or before)', hi: 'खाने से जुड़ा विकार, जैसे जान-बूझकर भूखे रहना या खाकर उल्टी करना (अभी या पहले)' },
 ]
 
 // Deterministic option order per question id: FNV-1a hash → LCG → Fisher-Yates.

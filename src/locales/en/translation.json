@@ -1074,7 +1074,7 @@
       "pickOne": "Choose one"
     },
     "flow": {
-      "mixedOption": "A bit of all three / can't pick one",
+      "mixedOption": "A bit of each / not sure",
       "sections": {
         "about": "About you",
         "nature": "Your nature",
@@ -1086,7 +1086,7 @@
       "continue": "Continue",
       "skip": "Skip",
       "tapHint": "Tap an answer — the next question comes up by itself.",
-      "natureFrame": "Think about most of your life, not just recent weeks.",
+      "natureFrame": "Think about how you have been most of your life — not just these days.",
       "recentFrame": "Only the last 2 weeks.",
       "skippedNote": "Your Prakriti is clear — we skipped {{count}} questions that couldn’t change it.",
       "namePrompt": "Whose check is this?",

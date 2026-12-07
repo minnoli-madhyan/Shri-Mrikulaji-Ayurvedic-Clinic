@@ -946,8 +946,11 @@ const PrakritiAssess = () => {
               help={current === `p:${PRAKRITI_ORDER[0]}` ? t('prakriti.flow.tapHint') : undefined}
               options={[
                 ...shuffledOptions(q).map((o) => ({ value: o.value, label: tx(o, lang) })),
-                // Always last: for people who honestly see a bit of all three in themselves
-                { value: 'M', label: t('prakriti.flow.mixedOption'), muted: true },
+                // Always last. Where a healthy person would have nothing to pick (stomach, skin…), this is a
+                // plain "Normal — no trouble" answer; elsewhere "a bit of all three". Both score as 'M'.
+                q.normal
+                  ? { value: 'M', label: tx(q.normal, lang) }
+                  : { value: 'M', label: t('prakriti.flow.mixedOption'), muted: true },
               ]}
               value={form.prakritiAnswers[q.id]}
               onSelect={choose((f, v) => ({ ...f, prakritiAnswers: { ...f.prakritiAnswers, [q.id]: v } }))}
