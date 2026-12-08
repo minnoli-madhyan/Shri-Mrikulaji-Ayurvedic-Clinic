@@ -66,7 +66,9 @@ function serializeRoot() {
       t.parentNode.insertBefore(document.createComment(' '), t);
     }
   }
-  return { html: root.innerHTML, data: window.__SMAC_DATA__ || null };
+  // Structured data the page adds at runtime (src/seo/useJsonLd.js): FAQ, doctors, products.
+  const jsonld = [...document.head.querySelectorAll('script[data-jsonld]')].map((s) => s.outerHTML).join('');
+  return { html: root.innerHTML, data: window.__SMAC_DATA__ || null, jsonld };
 }
 
 // Serve the fresh build; pages are captured first and written at the end, so the server
@@ -88,9 +90,9 @@ try {
     await page.goto(base + route, { waitUntil: 'networkidle2', timeout: 30000 });
     await page.waitForFunction(() => document.querySelector('#root main')?.textContent.trim().length > 40, { timeout: 15000 });
     await new Promise((r) => setTimeout(r, 700));
-    const { html, data } = await page.evaluate(serializeRoot);
+    const { html, data, jsonld } = await page.evaluate(serializeRoot);
     await page.close();
-    snapshots.push([route, html, data]);
+    snapshots.push([route, html, data, jsonld]);
   }
 } finally {
   await browser.close();
@@ -98,7 +100,7 @@ try {
 }
 
 let done = 0;
-for (const [route, html, data] of snapshots) {
+for (const [route, html, data, jsonld] of snapshots) {
   const file = fileFor(route);
   const shell = fs.readFileSync(file, 'utf8');
   if (!shell.includes(ROOT_TAG)) {
@@ -109,7 +111,8 @@ for (const [route, html, data] of snapshots) {
   const json = data ? JSON.stringify(data).split('<').join('\\u003c') : '';
   const dataTag = data ? `<script type="application/json" id="smac-data">${json}</script>` : '';
   // A function replacer, so "$" in the page text is never read as a replacement pattern.
-  fs.writeFileSync(file, shell.replace(ROOT_TAG, () => `${dataTag}<div id="root">${html}</div>`));
+  const out = shell.replace(ROOT_TAG, () => `${dataTag}<div id="root">${html}</div>`);
+  fs.writeFileSync(file, jsonld ? out.replace('</head>', () => `${jsonld}</head>`) : out);
   done += 1;
   console.log('[prerender]', route, `${Math.round(html.length / 1024)} KB`);
 }

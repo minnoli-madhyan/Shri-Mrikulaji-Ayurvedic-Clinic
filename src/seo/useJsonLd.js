@@ -9,6 +9,8 @@ export function useJsonLd(id, data) {
 
   useEffect(() => {
     if (!json) return undefined;
+    // A prerendered page already carries this script in its HTML (scripts/prerender.mjs): replace it.
+    document.head.querySelectorAll('script[data-jsonld]').forEach((s) => { if (s.getAttribute('data-jsonld') === id) s.remove(); });
     const el = document.createElement('script');
     el.type = 'application/ld+json';
     el.setAttribute('data-jsonld', id);

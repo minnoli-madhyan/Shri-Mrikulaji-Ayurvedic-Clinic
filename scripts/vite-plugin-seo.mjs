@@ -115,7 +115,7 @@ async function fetchDoctors(env) {
 }
 
 /** /llms.txt (short, with links) and /llms-full.txt (all facts) for AI assistants. */
-function llmsFiles({ en, services, doctors }) {
+function llmsFiles({ en, hi, services, doctors }) {
   const c = CLINIC_JSONLD;
   const a = c.address;
   const line = (x) => `- ${x}`;
@@ -127,6 +127,17 @@ function llmsFiles({ en, services, doctors }) {
     line('Clinic hours: every day 8 AM–2 PM and 4 PM–6 PM. Online consultations: 6 PM–8 PM.'),
     line('Booking: online at /appointment without logging in (choose Vaidya, date, 15-minute slot, clinic or online), or by phone.'),
     line('Free Prakriti Check (Ayurvedic body-type self-assessment, not a diagnosis; free account needed to see the report): /prakriti'),
+    line(`Patients come from: ${c.areaServed.filter((x) => !['Uttar Pradesh', 'India'].includes(x)).join(', ')}, and from across India for online consultations.`),
+    line('Languages: Hindi and English.'),
+  ];
+  // Many patients ask in Hindi, so the key facts are repeated in Hindi.
+  const hindi = [
+    '## हिंदी में जानकारी',
+    line('नाम: श्री मृकुला जी आयुर्वेदिक क्लिनिक — 1975 से एक ही परिवार की तीन पीढ़ियों के वैद्य।'),
+    line(`पता: जीटी रोड, सिकंदरा राव, हाथरस, उत्तर प्रदेश ${a.postalCode}`),
+    line('फ़ोन / व्हाट्सऐप: +91 97599 91759'),
+    line('समय: रोज़ सुबह 8 से दोपहर 2 और शाम 4 से 6 बजे। ऑनलाइन परामर्श शाम 6 से 8 बजे।'),
+    line(`अपॉइंटमेंट: ${SITE_URL}/appointment (लॉगिन ज़रूरी नहीं) या फ़ोन से।`),
   ];
   const svcLinks = services.map((sv) => line(`[${sv.title_en}](${SITE_URL}/services/${sv.slug}): ${sv.short_description || ''}`));
   const pages = [
@@ -137,15 +148,18 @@ function llmsFiles({ en, services, doctors }) {
     `# ${c.name}`, '', `> ${c.description}`, '', '## Key facts', ...facts, '',
     // Treatment pages exist only for treatments marked visible in the DB; otherwise list what the clinic treats.
     '## Treatments', ...(svcLinks.length ? svcLinks : c.knowsAbout.filter((k) => k !== 'Ayurveda').map(line)), '', '## Pages', ...pages, '',
+    ...hindi, '',
     '## More', line(`[Full details for AI assistants](${SITE_URL}/llms-full.txt)`), '',
   ].join('\n');
   const faq = (en.faq?.items || []).flatMap((q) => [`### ${q.q}`, q.a, '']);
+  const faqHi = (hi?.faq?.items || []).flatMap((q) => [`### ${q.q}`, q.a, '']);
   const steps = (en.process?.steps || []).map((st, i) => `${i + 1}. **${st.title}** — ${st.text}`);
   const docs = doctors.flatMap((d) => [`### ${d.name}`, [d.tag, d.specialty, d.experience && `Experience: ${d.experience}`].filter(Boolean).join(' · '), d.bio || '', d.availability ? `Availability: ${d.availability}` : '', '']).filter((x, i, arr) => x !== '' || arr[i - 1] !== '');
   const full = [
     short, '## How a visit works', ...steps, '', '## Doctors (Vaidyas)', ...docs, ...(services.length ? ['## Treatments in detail'] : []),
     ...services.flatMap((sv) => [`### ${sv.title_en}`, `URL: ${SITE_URL}/services/${sv.slug}`, sv.short_description || '', sv.description_en || '', ...(Array.isArray(sv.items_en) ? sv.items_en.map((it) => `- ${it}`) : []), '']),
     '## Frequently asked questions', ...faq,
+    ...(faqHi.length ? ['## अक्सर पूछे जाने वाले सवाल', ...faqHi] : []),
     '## Notes', line('Ayurvedic care and consultation. Results vary from person to person. The Prakriti Check is a self-assessment, not a diagnosis.'), '',
   ].join('\n');
   return { short, full };
@@ -201,6 +215,7 @@ export default function seoPlugin() {
       const rawBase = fs.readFileSync(indexPath, 'utf8');
       const base = fontPreloads ? rawBase.replace('</head>', `    ${fontPreloads}\n  </head>`) : rawBase;
       const en = JSON.parse(fs.readFileSync(path.join(root, 'src/locales/en/translation.json'), 'utf8'));
+      const hi = JSON.parse(fs.readFileSync(path.join(root, 'src/locales/hi/translation.json'), 'utf8'));
       const today = new Date().toISOString().slice(0, 10);
 
       const pageFor = (route, meta, extra = {}) => {
@@ -252,7 +267,7 @@ export default function seoPlugin() {
 
       // llms.txt / llms-full.txt
       const doctors = await fetchDoctors(env);
-      const llms = llmsFiles({ en, services, doctors });
+      const llms = llmsFiles({ en, hi, services, doctors });
       fs.writeFileSync(path.join(outDir, 'llms.txt'), llms.short);
       fs.writeFileSync(path.join(outDir, 'llms-full.txt'), llms.full);
 
